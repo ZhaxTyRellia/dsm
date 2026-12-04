@@ -214,7 +214,7 @@ $slidesDefs = $slideDefinitions ?? \App\Support\DisplaySlideConfig::definitions(
                                         value="<?= $sDuration ?>"
                                         required
                                         aria-label="<?= $e($def['label']) ?> duration in seconds">
-                                    <span class="slide-duration-unit">sec</span>
+                                    <span class="slide-duration-unit"><?= $sKey === 'banner' ? 'sec/img' : 'sec' ?></span>
                                 </div>
                                 <input type="hidden" name="slides[<?= $e($sKey) ?>][enabled]" value="0">
                                 <label class="toggle-switch" title="Show or Hide Page">

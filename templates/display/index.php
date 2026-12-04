@@ -857,11 +857,24 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                 return idx === 0 || sc.getAttribute('data-has-content') === '1';
             }
 
+            window.dsmBannerCount = 0;
+
+            window.dsmGetBannerPerImageMs = function() {
+                const cfg = slideConfig && slideConfig.banner ? slideConfig.banner : null;
+                const sec = cfg && typeof cfg.duration === 'number' ? cfg.duration : 30;
+                return Math.max(5, Math.min(3600, sec)) * 1000;
+            };
+
             function getSlideDurationMs(sc) {
                 const key = sc ? (sc.getAttribute('data-slide-key') || 'home') : 'home';
                 const cfg = slideConfig && slideConfig[key] ? slideConfig[key] : null;
-                const sec = cfg && typeof cfg.duration === 'number' ? cfg.duration : 60;
-                return Math.max(5, Math.min(3600, sec)) * 1000;
+                const defaultSec = key === 'banner' ? 30 : 60;
+                const sec = cfg && typeof cfg.duration === 'number' ? cfg.duration : defaultSec;
+                const perUnitMs = Math.max(5, Math.min(3600, sec)) * 1000;
+                if (key === 'banner') {
+                    return perUnitMs * Math.max(1, window.dsmBannerCount || 1);
+                }
+                return perUnitMs;
             }
 
             function getEligibleIndices() {
@@ -879,6 +892,10 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                     sc.classList.toggle('active', i === idx);
                 });
                 currentScene = idx;
+                const activeEl = scenes[idx];
+                if (activeEl && activeEl.getAttribute('data-slide-key') === 'banner' && typeof window.dsmRestartBannerRotation === 'function') {
+                    window.dsmRestartBannerRotation(true);
+                }
             }
 
             function stopSceneAuto() {
@@ -970,6 +987,9 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                             const nextJson = JSON.stringify(cfg.slides);
                             if (prevJson !== nextJson) {
                                 slideConfig = cfg.slides;
+                                if (typeof window.dsmRestartBannerRotation === 'function') {
+                                    window.dsmRestartBannerRotation(false);
+                                }
                                 if (manualPreviewScene === null) {
                                     startSceneAuto();
                                 }
@@ -1100,6 +1120,8 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
             wrapper.innerHTML = '';
             currentPlusIndex = 0;
 
+            window.dsmBannerCount = images.length;
+
             if (slidesScene) {
                 slidesScene.setAttribute('data-has-content', images.length > 0 ? '1' : '0');
             }
@@ -1124,14 +1146,32 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                 wrapper.appendChild(img);
             });
 
-            const elements = wrapper.querySelectorAll('.scene-plus-img');
-            if (elements.length > 1) {
-                scenePlusInterval = setInterval(function() {
-                    elements[currentPlusIndex].classList.remove('active');
-                    currentPlusIndex = (currentPlusIndex + 1) % elements.length;
-                    elements[currentPlusIndex].classList.add('active');
-                }, 6000);
-            }
+            window.dsmRestartBannerRotation = function(resetToFirst) {
+                if (scenePlusInterval) {
+                    clearInterval(scenePlusInterval);
+                    scenePlusInterval = null;
+                }
+                const elements = wrapper.querySelectorAll('.scene-plus-img');
+                if (!elements.length) return;
+                if (resetToFirst) {
+                    elements.forEach(function(el, i) {
+                        el.classList.toggle('active', i === 0);
+                    });
+                    currentPlusIndex = 0;
+                }
+                if (elements.length > 1) {
+                    const perImageMs = typeof window.dsmGetBannerPerImageMs === 'function'
+                        ? window.dsmGetBannerPerImageMs()
+                        : 30000;
+                    scenePlusInterval = setInterval(function() {
+                        elements[currentPlusIndex].classList.remove('active');
+                        currentPlusIndex = (currentPlusIndex + 1) % elements.length;
+                        elements[currentPlusIndex].classList.add('active');
+                    }, perImageMs);
+                }
+            };
+
+            window.dsmRestartBannerRotation(true);
         }
 
         document.addEventListener("DOMContentLoaded", function() {

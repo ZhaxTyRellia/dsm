@@ -9,6 +9,7 @@ use InvalidArgumentException;
 final class DisplaySlideConfig
 {
     public const DEFAULT_DURATION = 60;
+    public const DEFAULT_BANNER_DURATION = 30;
     public const MIN_DURATION = 5;
     public const MAX_DURATION = 3600;
 
@@ -24,7 +25,7 @@ final class DisplaySlideConfig
             'key' => 'banner',
             'index' => 1,
             'label' => 'Banner Pengumuman',
-            'description' => 'Full-screen announcement image slides',
+            'description' => 'Full-screen announcement image slides (seconds per image; total scales with active banners)',
         ],
         [
             'key' => 'rutinitas',
@@ -69,7 +70,7 @@ final class DisplaySlideConfig
         foreach (self::DEFINITIONS as $def) {
             $defaults[$def['key']] = [
                 'enabled' => true,
-                'duration' => self::DEFAULT_DURATION,
+                'duration' => $def['key'] === 'banner' ? self::DEFAULT_BANNER_DURATION : self::DEFAULT_DURATION,
             ];
         }
 
