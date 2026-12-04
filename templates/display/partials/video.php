@@ -1,5 +1,10 @@
 <?php
 $ytMute = !empty($isPreview) ? '1' : '0';
+// Tanpa link manual: otomatis pakai Makkah Live proxy (tools/makkah-live, port 8787)
+if (empty($embedSrc)) {
+    $liveHost = preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'));
+    $embedSrc = (getenv('DSM_LIVE_URL') ?: ('http://' . $liveHost . ':8787/'));
+}
 ?>
 <?php if (!empty($embedSrc)): ?>
     <div class="video-responsive">
