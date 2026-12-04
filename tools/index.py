@@ -155,7 +155,7 @@ PAGE_HTML = (
     "html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}"
     "video{width:100vw;height:100vh;object-fit:contain;display:block;background:#000}"
     "</style></head><body>"
-    '<video id="v" autoplay muted playsinline controls></video>'
+    '<video id="v" autoplay playsinline controls></video>'
     '<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>'
     "<script>"
     'var v=document.getElementById("v"),hls,rawUrl=location.origin+"/?raw=1";'
