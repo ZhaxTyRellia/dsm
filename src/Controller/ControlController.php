@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Core\Kernel;
 use App\Service\DateTimeService;
 use App\Service\FileUploadService;
+use App\Service\PrayerTimeService;
 use App\Support\DisplaySlideConfig;
 use App\Support\DisplayThemeCatalog;
 use InvalidArgumentException;
@@ -36,6 +37,7 @@ final class ControlController extends AbstractController
         string $basePath,
         private readonly FileUploadService $fileUploadService,
         private readonly DateTimeService $dateTimeService,
+        private readonly PrayerTimeService $prayerTimeService,
         ?callable $shutdownRunner = null
     ) {
         parent::__construct($kernel, $view, $basePath);
@@ -335,30 +337,22 @@ final class ControlController extends AbstractController
 
     public function showShalatTime(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
-        $stmt = $this->pdo()->prepare('SELECT * FROM shalattime WHERE id = ? LIMIT 1');
+        $pdo = $this->pdo();
+        $this->prayerTimeService->ensureColumns($pdo);
+        $stmt = $pdo->prepare('SELECT * FROM shalattime WHERE id = ? LIMIT 1');
         $stmt->execute([1]);
-        $row = $stmt->fetch();
+        $row = $stmt->fetch() ?: [];
 
-        $data = $row !== false ? $row : [
-            'subuh' => '',
-            'dzuhur' => '',
-            'ashar' => '',
-            'maghrib' => '',
-            'isya' => '',
-            'jumat' => '',
-            'subuh_duration' => self::DEFAULT_PRAYER_DURATIONS['subuh'],
-            'dzuhur_duration' => self::DEFAULT_PRAYER_DURATIONS['dzuhur'],
-            'ashar_duration' => self::DEFAULT_PRAYER_DURATIONS['ashar'],
-            'maghrib_duration' => self::DEFAULT_PRAYER_DURATIONS['maghrib'],
-            'isya_duration' => self::DEFAULT_PRAYER_DURATIONS['isya'],
-            'jumat_duration' => self::DEFAULT_PRAYER_DURATIONS['jumat'],
-        ];
+        $data = $this->prayerTimeService->resolveSchedule($row);
 
         return $this->renderAdmin(
             $request,
             $response,
             'control/shalattime.php',
-            ['data' => $data],
+            [
+                'data' => $data,
+                'prayerLocations' => $this->prayerTimeService->locations(),
+            ],
             'Jadwal Waktu Shalat',
             'control-shalat'
         );
@@ -368,37 +362,55 @@ final class ControlController extends AbstractController
     {
         $this->assertActivated($request);
         $body = $this->body($request);
-        $data = $body['shalat'] ?? null;
-
-        if (!is_array($data)) {
-            $this->flash('error', 'Please fill in all prayer times.');
-
-            return $this->redirect($response, '/');
-        }
-
-        $normalizeTime = static function (string $raw): ?string {
-            $clean = trim($raw);
-            if (preg_match('/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/', $clean, $m) !== 1) {
-                return null;
-            }
-
-            return $m[1] . ':' . $m[2] . ':' . ($m[3] ?? '00');
-        };
-
-        $subuh = $normalizeTime((string) ($data['subuh'] ?? ''));
-        $dzuhur = $normalizeTime((string) ($data['dzuhur'] ?? ''));
-        $ashar = $normalizeTime((string) ($data['ashar'] ?? ''));
-        $maghrib = $normalizeTime((string) ($data['maghrib'] ?? ''));
-        $isya = $normalizeTime((string) ($data['isya'] ?? ''));
-        $jumat = $normalizeTime((string) ($data['jumat'] ?? ''));
-
-        if ($subuh === null || $dzuhur === null || $ashar === null || $maghrib === null || $isya === null || $jumat === null) {
-            $this->flash('error', 'Please enter valid 24-hour prayer times.');
-
-            return $this->redirect($response, '/');
-        }
-
         $pdo = $this->pdo();
+        $this->prayerTimeService->ensureColumns($pdo);
+
+        $locationCode = trim((string) ($body['location_code'] ?? PrayerTimeService::DEFAULT_LOCATION_CODE));
+        $preset = $this->prayerTimeService->findLocation($locationCode);
+
+        if ($preset !== null) {
+            $locationName = $preset['name'];
+            $latitude = $preset['lat'];
+            $longitude = $preset['lon'];
+            $tzOffset = $preset['tz'];
+        } elseif ($locationCode === 'custom') {
+            $latRaw = trim((string) ($body['latitude'] ?? ''));
+            $lonRaw = trim((string) ($body['longitude'] ?? ''));
+            $tzRaw = trim((string) ($body['timezone_offset'] ?? '7'));
+            if (!is_numeric($latRaw) || !is_numeric($lonRaw) || !is_numeric($tzRaw)) {
+                $this->flash('error', 'Please enter valid latitude, longitude, and timezone.');
+
+                return $this->redirect($response, '/');
+            }
+            $latitude = (float) $latRaw;
+            $longitude = (float) $lonRaw;
+            $tzOffset = (float) $tzRaw;
+            if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180 || $tzOffset < -12 || $tzOffset > 14) {
+                $this->flash('error', 'Coordinates or timezone are out of valid range.');
+
+                return $this->redirect($response, '/');
+            }
+            $customLabel = trim((string) ($body['location_name'] ?? ''));
+            $locationName = $customLabel !== '' ? $customLabel : sprintf('Custom (%.4f, %.4f)', $latitude, $longitude);
+        } else {
+            $this->flash('error', 'Please select a valid prayer location.');
+
+            return $this->redirect($response, '/');
+        }
+
+        $ihtiyatRaw = trim((string) ($body['ihtiyat'] ?? '2'));
+        if (preg_match('/^-?\d+$/', $ihtiyatRaw) !== 1) {
+            $this->flash('error', 'Ihtiyat correction must be an integer between -15 and 15 minutes.');
+
+            return $this->redirect($response, '/');
+        }
+        $ihtiyat = (int) $ihtiyatRaw;
+        if ($ihtiyat < -15 || $ihtiyat > 15) {
+            $this->flash('error', 'Ihtiyat correction must be between -15 and 15 minutes.');
+
+            return $this->redirect($response, '/');
+        }
+
         $existingRow = $pdo->query('SELECT * FROM shalattime WHERE id = 1 LIMIT 1')->fetch();
         $durationsInput = isset($body['shalat_duration']) && is_array($body['shalat_duration'])
             ? $body['shalat_duration']
@@ -429,17 +441,17 @@ final class ControlController extends AbstractController
         try {
             if ($existingRow !== false) {
                 $stmt = $pdo->prepare(
-                    'UPDATE shalattime SET subuh = ?, dzuhur = ?, ashar = ?, maghrib = ?, isya = ?, jumat = ?, '
+                    'UPDATE shalattime SET location_code = ?, location_name = ?, latitude = ?, longitude = ?, timezone_offset = ?, ihtiyat = ?, '
                     . 'subuh_duration = ?, dzuhur_duration = ?, ashar_duration = ?, maghrib_duration = ?, isya_duration = ?, jumat_duration = ? '
                     . 'WHERE id = ?'
                 );
                 $stmt->execute([
-                    $subuh,
-                    $dzuhur,
-                    $ashar,
-                    $maghrib,
-                    $isya,
-                    $jumat,
+                    $locationCode,
+                    $locationName,
+                    $latitude,
+                    $longitude,
+                    $tzOffset,
+                    $ihtiyat,
                     $durations['subuh'],
                     $durations['dzuhur'],
                     $durations['ashar'],
@@ -450,18 +462,18 @@ final class ControlController extends AbstractController
                 ]);
             } else {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO shalattime (id, subuh, dzuhur, ashar, maghrib, isya, jumat, '
+                    'INSERT INTO shalattime (id, location_code, location_name, latitude, longitude, timezone_offset, ihtiyat, '
                     . 'subuh_duration, dzuhur_duration, ashar_duration, maghrib_duration, isya_duration, jumat_duration) '
                     . 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([
                     1,
-                    $subuh,
-                    $dzuhur,
-                    $ashar,
-                    $maghrib,
-                    $isya,
-                    $jumat,
+                    $locationCode,
+                    $locationName,
+                    $latitude,
+                    $longitude,
+                    $tzOffset,
+                    $ihtiyat,
                     $durations['subuh'],
                     $durations['dzuhur'],
                     $durations['ashar'],
@@ -471,9 +483,9 @@ final class ControlController extends AbstractController
                 ]);
             }
 
-            $this->flash('success', 'Prayer times and reminder durations updated successfully.');
+            $this->flash('success', 'Prayer location and reminder durations updated.');
         } catch (Throwable) {
-            $this->flash('error', 'Unable to save prayer times.');
+            $this->flash('error', 'Unable to save prayer location.');
         }
 
         return $this->redirect($response, '/');

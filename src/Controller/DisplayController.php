@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Core\Kernel;
 use App\Service\DateTimeService;
 use App\Service\FileUploadService;
+use App\Service\PrayerTimeService;
 use App\Support\DisplaySlideConfig;
 use App\Support\DisplayThemeCatalog;
 use Psr\Http\Message\ResponseInterface;
@@ -40,7 +41,8 @@ final class DisplayController extends AbstractController
         PhpRenderer $view,
         string $basePath,
         private readonly FileUploadService $fileUploadService,
-        private readonly DateTimeService $dateTimeService
+        private readonly DateTimeService $dateTimeService,
+        private readonly PrayerTimeService $prayerTimeService
     ) {
         parent::__construct($kernel, $view, $basePath);
     }
@@ -92,7 +94,9 @@ final class DisplayController extends AbstractController
             $initialScene = max(0, min(5, (int) $query['scene']));
         }
 
-        $shalatTimes = $pdo->query('SELECT * FROM shalattime WHERE id = 1 LIMIT 1')->fetch() ?: [];
+        $this->prayerTimeService->ensureColumns($pdo);
+        $shalatRow = $pdo->query('SELECT * FROM shalattime WHERE id = 1 LIMIT 1')->fetch() ?: [];
+        $shalatTimes = $this->prayerTimeService->resolveSchedule($shalatRow);
         $khotbahView = $pdo->query('SELECT * FROM khotbah_view WHERE id = 1 LIMIT 1')->fetch() ?: [
             'title' => '',
             'avatar' => 'default.png',
@@ -188,9 +192,11 @@ final class DisplayController extends AbstractController
 
     public function shalatTimeJson(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
-        $data = $this->pdo()->query('SELECT * FROM shalattime WHERE id = 1 LIMIT 1')->fetch();
+        $pdo = $this->pdo();
+        $this->prayerTimeService->ensureColumns($pdo);
+        $row = $pdo->query('SELECT * FROM shalattime WHERE id = 1 LIMIT 1')->fetch() ?: [];
 
-        return $this->json($response, $data !== false ? $data : null);
+        return $this->json($response, $this->prayerTimeService->resolveSchedule($row));
     }
 
     public function khotbahJson(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface

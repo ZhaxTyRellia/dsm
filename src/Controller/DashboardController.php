@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Service\DateTimeService;
+use App\Service\PrayerTimeService;
 use App\Support\DisplaySlideConfig;
 use App\Support\DisplayThemeCatalog;
 use Psr\Http\Message\ResponseInterface;
@@ -53,20 +54,10 @@ final class DashboardController extends AbstractController
         $audioEnabled = (int) ($identityRow['audio_enabled'] ?? 0) === 1;
         $currentAudioPath = ltrim((string) ($identityRow['audio'] ?? 'uploads/audio/audio.mp3'), '/');
 
-        $shalatTimeData = $pdo->query('SELECT * FROM shalattime WHERE id = 1 LIMIT 1')->fetch() ?: [
-            'subuh' => '',
-            'dzuhur' => '',
-            'ashar' => '',
-            'maghrib' => '',
-            'isya' => '',
-            'jumat' => '',
-            'subuh_duration' => 25,
-            'dzuhur_duration' => 30,
-            'ashar_duration' => 30,
-            'maghrib_duration' => 35,
-            'isya_duration' => 30,
-            'jumat_duration' => 95,
-        ];
+        $prayerTimeService = new PrayerTimeService();
+        $prayerTimeService->ensureColumns($pdo);
+        $shalatRow = $pdo->query('SELECT * FROM shalattime WHERE id = 1 LIMIT 1')->fetch() ?: [];
+        $shalatTimeData = $prayerTimeService->resolveSchedule($shalatRow);
 
         $khotbahView = $pdo->query('SELECT * FROM khotbah_view WHERE id = 1 LIMIT 1')->fetch() ?: [
             'id' => 1,
@@ -99,6 +90,7 @@ final class DashboardController extends AbstractController
                 'audioEnabled' => $audioEnabled,
                 'currentAudioPath' => $currentAudioPath,
                 'shalatTimeData' => $shalatTimeData,
+                'prayerLocations' => $prayerTimeService->locations(),
                 'khotbahView' => $khotbahView,
                 'khotbahSpeakers' => $khotbahSpeakers,
                 'upcomingFridays' => $upcomingFridays,

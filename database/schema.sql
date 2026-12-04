@@ -94,12 +94,12 @@ CREATE TABLE IF NOT EXISTS banner (
 
 CREATE TABLE IF NOT EXISTS shalattime (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    subuh TEXT NOT NULL DEFAULT '04:06:00',
-    dzuhur TEXT NOT NULL DEFAULT '11:43:00',
-    ashar TEXT NOT NULL DEFAULT '15:06:00',
-    maghrib TEXT NOT NULL DEFAULT '17:56:00',
-    isya TEXT NOT NULL DEFAULT '19:10:00',
-    jumat TEXT NOT NULL DEFAULT '11:43:00',
+    location_code TEXT NOT NULL DEFAULT 'jakarta',
+    location_name TEXT NOT NULL DEFAULT 'DKI Jakarta (WIB)',
+    latitude REAL NOT NULL DEFAULT -6.2088,
+    longitude REAL NOT NULL DEFAULT 106.8456,
+    timezone_offset REAL NOT NULL DEFAULT 7,
+    ihtiyat INTEGER NOT NULL DEFAULT 2,
     subuh_duration INTEGER NOT NULL DEFAULT 25,
     dzuhur_duration INTEGER NOT NULL DEFAULT 30,
     ashar_duration INTEGER NOT NULL DEFAULT 30,

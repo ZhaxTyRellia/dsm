@@ -1,6 +1,20 @@
 <?php
 $isEmbedded = !empty($embeddedSection);
 $shalatRow = $shalatTimeData ?? $data ?? [];
+$locations = $prayerLocations ?? (new \App\Service\PrayerTimeService())->locations();
+
+$selectedCode = (string) ($shalatRow['location_code'] ?? \App\Service\PrayerTimeService::DEFAULT_LOCATION_CODE);
+$isCustom = $selectedCode === 'custom' || !isset($locations[$selectedCode]);
+if ($isCustom && $selectedCode !== 'custom') {
+    $selectedCode = \App\Service\PrayerTimeService::DEFAULT_LOCATION_CODE;
+    $isCustom = false;
+}
+
+$latVal = (string) ($shalatRow['latitude'] ?? -6.2088);
+$lonVal = (string) ($shalatRow['longitude'] ?? 106.8456);
+$tzVal = (string) ($shalatRow['timezone_offset'] ?? 7);
+$ihtiyatVal = (int) ($shalatRow['ihtiyat'] ?? 2);
+$locationNameVal = (string) ($shalatRow['location_name'] ?? 'DKI Jakarta (WIB)');
 
 $prayerSlots = [
     'subuh' => 'Subuh',
@@ -19,19 +33,6 @@ $defaultDurations = [
     'maghrib' => 35,
     'isya' => 30,
 ];
-
-$parse24h = static function (string $raw): array {
-    $parts = explode(':', trim($raw));
-    $hh = max(0, min(23, (int) ($parts[0] ?? 0)));
-    $mm = max(0, min(59, (int) ($parts[1] ?? 0)));
-    $ss = max(0, min(59, (int) ($parts[2] ?? 0)));
-
-    return [
-        str_pad((string) $hh, 2, '0', STR_PAD_LEFT),
-        str_pad((string) $mm, 2, '0', STR_PAD_LEFT),
-        str_pad((string) $ss, 2, '0', STR_PAD_LEFT),
-    ];
-};
 ?>
 <?php if (!$isEmbedded): ?><div class="control-wrap"><?php endif; ?>
     <div class="section-card">
@@ -41,8 +42,8 @@ $parse24h = static function (string $raw): array {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 </div>
                 <div>
-                    <h2 class="card-title">Jadwal Waktu Shalat</h2>
-                    <p class="card-subtitle">Set daily and Friday prayer times for the on-screen reminder (24-hour format)</p>
+                    <h2 class="card-title">Jadwal Waktu Shalat Otomatis</h2>
+                    <p class="card-subtitle">Calculated daily using Kemenag RI astronomical method (offline &amp; permanent)</p>
                 </div>
             </div>
             <?php if (!$isEmbedded): ?>
@@ -54,11 +55,52 @@ $parse24h = static function (string $raw): array {
         </div>
         <div class="card-body">
             <form action="control/shalat-time" method="POST">
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="prayer_location_code">Lokasi Masjid (Kota / Kabupaten)</label>
+                        <select id="prayer_location_code" name="location_code" class="form-control">
+                            <?php foreach ($locations as $locCode => $locInfo): ?>
+                                <option value="<?= $e($locCode) ?>" <?= $selectedCode === $locCode ? 'selected' : '' ?>>
+                                    <?= $e($locInfo['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                            <option value="custom" <?= $isCustom ? 'selected' : '' ?>>Koordinat Kustom (Latitude / Longitude)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prayer_ihtiyat">Koreksi / Ihtiyat (Menit)</label>
+                        <input type="number" id="prayer_ihtiyat" name="ihtiyat" class="form-control"
+                            min="-15" max="15" step="1" value="<?= (int) $ihtiyatVal ?>">
+                    </div>
+                </div>
+
+                <div id="customLocationFields" style="display:<?= $isCustom ? 'grid' : 'none' ?>; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:16px; padding:14px; border-radius:12px; background:rgba(15, 23, 42, 0.04);">
+                    <div class="form-group">
+                        <label class="form-label" for="custom_loc_name">Nama Lokasi</label>
+                        <input type="text" id="custom_loc_name" name="location_name" class="form-control" value="<?= $e($locationNameVal) ?>" placeholder="Contoh: Masjid Al-Ikhlas">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="custom_lat">Latitude</label>
+                        <input type="number" id="custom_lat" name="latitude" class="form-control" step="0.0001" min="-90" max="90" value="<?= $e($latVal) ?>">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="custom_lon">Longitude</label>
+                        <input type="number" id="custom_lon" name="longitude" class="form-control" step="0.0001" min="-180" max="180" value="<?= $e($lonVal) ?>">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="custom_tz">Zona Waktu</label>
+                        <select id="custom_tz" name="timezone_offset" class="form-control">
+                            <option value="7" <?= (float) $tzVal === 7.0 ? 'selected' : '' ?>>WIB (UTC+7)</option>
+                            <option value="8" <?= (float) $tzVal === 8.0 ? 'selected' : '' ?>>WITA (UTC+8)</option>
+                            <option value="9" <?= (float) $tzVal === 9.0 ? 'selected' : '' ?>>WIT (UTC+9)</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="shalat-grid">
                     <?php foreach ($prayerSlots as $slotKey => $slotLabel): ?>
                         <?php
-                        [$hh, $mm, $ss] = $parse24h((string) ($shalatRow[$slotKey] ?? '00:00:00'));
-                        $formatted24h = "{$hh}:{$mm}:{$ss}";
+                        $computedTime = substr((string) ($shalatRow[$slotKey] ?? '--:--'), 0, 5);
                         $durVal = (int) ($shalatRow[$slotKey . '_duration'] ?? $defaultDurations[$slotKey]);
                         if ($durVal < 1 || $durVal > 180) {
                             $durVal = $defaultDurations[$slotKey];
@@ -66,28 +108,8 @@ $parse24h = static function (string $raw): array {
                         ?>
                         <div class="shalat-item">
                             <label class="form-label"><?= $e($slotLabel) ?></label>
-                            <div class="time-24h-picker" data-time-slot="<?= $e($slotKey) ?>">
-                                <input type="hidden" name="shalat[<?= $e($slotKey) ?>]" value="<?= $e($formatted24h) ?>" class="time-24h-value">
-                                <select class="time-24h-select" data-part="hh" aria-label="<?= $e($slotLabel) ?> Hour">
-                                    <?php for ($i = 0; $i < 24; $i++): ?>
-                                        <?php $val = str_pad((string) $i, 2, '0', STR_PAD_LEFT); ?>
-                                        <option value="<?= $val ?>" <?= $hh === $val ? 'selected' : '' ?>><?= $val ?></option>
-                                    <?php endfor; ?>
-                                </select>
-                                <span class="time-24h-sep">:</span>
-                                <select class="time-24h-select" data-part="mm" aria-label="<?= $e($slotLabel) ?> Minute">
-                                    <?php for ($i = 0; $i < 60; $i++): ?>
-                                        <?php $val = str_pad((string) $i, 2, '0', STR_PAD_LEFT); ?>
-                                        <option value="<?= $val ?>" <?= $mm === $val ? 'selected' : '' ?>><?= $val ?></option>
-                                    <?php endfor; ?>
-                                </select>
-                                <span class="time-24h-sep">:</span>
-                                <select class="time-24h-select" data-part="ss" aria-label="<?= $e($slotLabel) ?> Second">
-                                    <?php for ($i = 0; $i < 60; $i++): ?>
-                                        <?php $val = str_pad((string) $i, 2, '0', STR_PAD_LEFT); ?>
-                                        <option value="<?= $val ?>" <?= $ss === $val ? 'selected' : '' ?>><?= $val ?></option>
-                                    <?php endfor; ?>
-                                </select>
+                            <div style="font-size:26px; font-weight:800; letter-spacing:0.04em; padding:8px 0; font-variant-numeric:tabular-nums;">
+                                <?= $e($computedTime) ?>
                             </div>
                             <div class="shalat-duration-row">
                                 <label class="shalat-duration-label" for="dur_<?= $e($slotKey) ?>">Reminder Duration</label>
@@ -114,12 +136,23 @@ $parse24h = static function (string $raw): array {
                     <?php endif; ?>
                     <button type="submit" class="btn btn-primary">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                        <span>Save Prayer Times</span>
+                        <span>Save Location &amp; Durations</span>
                     </button>
                 </div>
             </form>
         </div>
     </div>
+
+    <script>
+        (function() {
+            var locSelect = document.getElementById('prayer_location_code');
+            var customBox = document.getElementById('customLocationFields');
+            if (!locSelect || !customBox) return;
+            locSelect.addEventListener('change', function() {
+                customBox.style.display = locSelect.value === 'custom' ? 'grid' : 'none';
+            });
+        })();
+    </script>
 
     <div class="section-card">
         <div class="card-header">

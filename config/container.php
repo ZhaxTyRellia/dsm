@@ -16,6 +16,7 @@ use App\Core\Kernel;
 use App\Middleware\AuthMiddleware;
 use App\Service\DateTimeService;
 use App\Service\FileUploadService;
+use App\Service\PrayerTimeService;
 use App\Support\BasePathDetector;
 use DI\ContainerBuilder;
 use Psr\Container\ContainerInterface;
@@ -84,6 +85,8 @@ return static function (array $settings, array $overrides = []): ContainerInterf
 
         DateTimeService::class => static fn (): DateTimeService => new DateTimeService(),
 
+        PrayerTimeService::class => static fn (): PrayerTimeService => new PrayerTimeService(),
+
         AuthMiddleware::class => static fn (ContainerInterface $c): AuthMiddleware => new AuthMiddleware(
             (string) $c->get('basePath')
         ),
@@ -147,6 +150,7 @@ return static function (array $settings, array $overrides = []): ContainerInterf
                 (string) $c->get('basePath'),
                 $c->get(FileUploadService::class),
                 $c->get(DateTimeService::class),
+                $c->get(PrayerTimeService::class),
                 is_callable($shutdownRunner) ? $shutdownRunner : null
             );
         },
@@ -156,7 +160,8 @@ return static function (array $settings, array $overrides = []): ContainerInterf
             $c->get(PhpRenderer::class),
             (string) $c->get('basePath'),
             $c->get(FileUploadService::class),
-            $c->get(DateTimeService::class)
+            $c->get(DateTimeService::class),
+            $c->get(PrayerTimeService::class)
         ),
     ];
 
