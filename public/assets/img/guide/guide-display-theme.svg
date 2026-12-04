@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="960" height="400" rx="18" fill="#f1f5f9"/>
+  <!-- Left: Masjid Profile + Audio -->
+  <rect x="20" y="20" width="300" height="360" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="34" y="32" width="272" height="32" rx="6" fill="#064e3b"/>
+  <text x="46" y="53" fill="#fff" font-size="12" font-weight="800">Masjid Profile &amp; Audio</text>
+  <text x="38" y="88" fill="#0f172a" font-size="11" font-weight="700">Masjid Profile:</text>
+  <text x="38" y="108" fill="#334155" font-size="10">• Upload Logo Masjid</text>
+  <text x="38" y="126" fill="#334155" font-size="10">• Nama Masjid &amp; Alamat</text>
+  <text x="38" y="144" fill="#334155" font-size="10">• Teks Berjalan (Marquee bawah)</text>
+  <line x1="38" y1="166" x2="298" y2="166" stroke="#e2e8f0"/>
+  <text x="38" y="190" fill="#0f172a" font-size="11" font-weight="700">Background Music:</text>
+  <rect x="38" y="202" width="260" height="36" rx="8" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="50" y="224" fill="#065f46" font-size="10" font-weight="700">Saklar ON / OFF Audio + Upload MP3</text>
+  <text x="38" y="260" fill="#334155" font-size="10">• Format: MP3 / WAV / OGG / M4A</text>
+  <text x="38" y="278" fill="#334155" font-size="10">• Otomatis jeda saat waktu shalat</text>
+  <text x="38" y="296" fill="#334155" font-size="10">• Bisa preview langsung di panel</text>
+
+  <!-- Right: Display Theme + Live Preview + Slide Rotation -->
+  <rect x="336" y="20" width="604" height="360" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="350" y="32" width="576" height="32" rx="6" fill="#064e3b"/>
+  <text x="364" y="53" fill="#fff" font-size="12" font-weight="800">Display Theme, Orientasi &amp; Slide Rotation</text>
+  <text x="354" y="88" fill="#0f172a" font-size="11" font-weight="700">1. Orientasi Layar:</text>
+  <rect x="354" y="98" width="90" height="30" rx="6" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="378" y="117" fill="#065f46" font-size="10" font-weight="700">Auto</text>
+  <rect x="452" y="98" width="90" height="30" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="472" y="117" fill="#334155" font-size="10" font-weight="700">Portrait</text>
+  <rect x="550" y="98" width="100" height="30" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="568" y="117" fill="#334155" font-size="10" font-weight="700">Landscape</text>
+
+  <text x="354" y="152" fill="#0f172a" font-size="11" font-weight="700">2. Pilih 6 Tema Warna (Live Preview kanan):</text>
+  <rect x="354" y="162" width="92" height="42" rx="6" fill="#064e3b" stroke="#eab308" stroke-width="2"/>
+  <text x="366" y="187" fill="#fde68a" font-size="9" font-weight="700">Emerald Gold</text>
+  <rect x="454" y="162" width="92" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="466" y="187" fill="#0f172a" font-size="9" font-weight="700">Ivory Andalusia</text>
+  <rect x="554" y="162" width="96" height="42" rx="6" fill="#0f172a"/>
+  <text x="564" y="187" fill="#93c5fd" font-size="9" font-weight="700">Midnight Nabawi</text>
+
+  <rect x="668" y="84" width="256" height="150" rx="10" fill="#062c24" stroke="#eab308" stroke-width="2"/>
+  <circle cx="684" cy="100" r="4" fill="#10b981"/>
+  <text x="694" y="104" fill="#fff" font-size="10" font-weight="700">Live Preview + Remote Reload</text>
+  <text x="684" y="132" fill="#a7f3d0" font-size="9">• Uji slide 0–5 sebelum simpan</text>
+  <text x="684" y="152" fill="#a7f3d0" font-size="9">• Tombol Reload Live Display</text>
+  <text x="684" y="172" fill="#a7f3d0" font-size="9">  untuk refresh TV jarak jauh</text>
+
+  <rect x="354" y="246" width="570" height="114" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="368" y="270" fill="#0f172a" font-size="11" font-weight="800">3. Slide Rotation &amp; Duration (On/Off + Durasi Detik):</text>
+  <text x="368" y="292" fill="#334155" font-size="10">• Home (60 sec) | Banner Pengumuman (30 sec/img × jml foto)</text>
+  <text x="368" y="312" fill="#334155" font-size="10">• Rutinitas Bulanan | Khotbah Jum'at | Susunan Pengurus | Imam Rawatib</text>
+  <text x="368" y="332" fill="#059669" font-size="10" font-weight="700">• Slide yang kosong otomatis dilewati walau saklar aktif</text>
+</svg>

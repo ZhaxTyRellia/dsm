@@ -679,6 +679,18 @@ final class ControlController extends AbstractController
         );
     }
 
+    public function showGuide(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        return $this->renderAdmin(
+            $request,
+            $response,
+            'control/guide.php',
+            [],
+            'Buku Panduan',
+            'guide'
+        );
+    }
+
     public function updatePassword(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         $this->assertActivated($request);

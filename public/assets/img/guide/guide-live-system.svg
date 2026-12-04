@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="960" height="360" rx="18" fill="#f1f5f9"/>
+  <!-- Left: Live Makkah Proxy -->
+  <rect x="20" y="20" width="450" height="320" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="34" y="32" width="422" height="34" rx="6" fill="#064e3b"/>
+  <text x="48" y="54" fill="#fff" font-size="13" font-weight="800">Live Makkah Otomatis (tools\sync-makkah.bat)</text>
+  <rect x="38" y="82" width="414" height="90" rx="10" fill="#0f172a"/>
+  <text x="52" y="106" fill="#a7f3d0" font-size="11" font-family="monospace">tools\sync-makkah.bat</text>
+  <text x="52" y="128" fill="#e2e8f0" font-size="10" font-family="monospace">1. Otomatis unduh yt-dlp.exe jika belum ada</text>
+  <text x="52" y="148" fill="#fde68a" font-size="10" font-family="monospace">2. Jalankan proxy http://127.0.0.1:8787 (unmuted)</text>
+  <text x="38" y="198" fill="#0f172a" font-size="11" font-weight="700">Kenapa Otomatis?</text>
+  <text x="38" y="220" fill="#334155" font-size="10">• Mengambil stream terbaru channel @SaudiQuranTv/live</text>
+  <text x="38" y="238" fill="#334155" font-size="10">• Tetap menyambung meski YouTube melakukan re-stream</text>
+  <text x="38" y="256" fill="#334155" font-size="10">• Tidak perlu copy-paste link manual lagi di dashboard</text>
+  <text x="38" y="284" fill="#059669" font-size="10" font-weight="700">Tips: Taruh shortcut sync-makkah.bat di shell:startup Windows</text>
+  <text x="38" y="302" fill="#059669" font-size="10" font-weight="700">agar live video langsung aktif setiap komputer dinyalakan.</text>
+
+  <!-- Right: System Tools -->
+  <rect x="490" y="20" width="450" height="320" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="504" y="32" width="422" height="34" rx="6" fill="#064e3b"/>
+  <text x="518" y="54" fill="#fff" font-size="13" font-weight="800">Menu System &amp; Pemeliharaan</text>
+  <rect x="508" y="82" width="414" height="38" rx="8" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="522" y="105" fill="#065f46" font-size="11" font-weight="700">Open Live Display — Buka layar TV (tekan F11 untuk Fullscreen)</text>
+  <rect x="508" y="128" width="414" height="38" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="522" y="151" fill="#0f172a" font-size="11" font-weight="700">Information — Status aktivasi, Device ID &amp; info aplikasi</text>
+  <rect x="508" y="174" width="414" height="38" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="522" y="197" fill="#0f172a" font-size="11" font-weight="700">Change Password — Ganti sandi admin (minimal 6 karakter)</text>
+  <rect x="508" y="220" width="414" height="38" rx="8" fill="#fefce8" stroke="#eab308"/>
+  <text x="522" y="243" fill="#854d0e" font-size="11" font-weight="700">Restore Defaults — Reset data (user admin tetap tersimpan)</text>
+  <rect x="508" y="266" width="414" height="38" rx="8" fill="#fef2f2" stroke="#ef4444"/>
+  <text x="522" y="289" fill="#b91c1c" font-size="11" font-weight="700">Shut Down Computer — Matikan PC server masjid dengan aman</text>
+</svg>

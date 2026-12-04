@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#062c24"/>
+      <stop offset="100%" stop-color="#0b4638"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ca8a04"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="500" rx="18" fill="#f1f5f9"/>
+  <!-- Left: Admin Panel -->
+  <rect x="20" y="20" width="380" height="460" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="20" y="20" width="115" height="460" rx="14" fill="#062c24"/>
+  <rect x="120" y="20" width="15" height="460" fill="#062c24"/>
+  <circle cx="44" cy="46" r="12" fill="#eab308"/>
+  <text x="64" y="45" fill="#fff" font-size="11" font-weight="700">Masjid</text>
+  <text x="64" y="57" fill="#a7f3d0" font-size="9">Admin Panel</text>
+  <rect x="30" y="76" width="95" height="22" rx="6" fill="rgba(234,179,8,0.22)" stroke="#eab308" stroke-width="1"/>
+  <text x="40" y="91" fill="#fde68a" font-size="10" font-weight="700">Overview</text>
+  <text x="40" y="114" fill="#cbd5e1" font-size="9">Main Menu (6)</text>
+  <text x="40" y="132" fill="#94a3b8" font-size="9">• Kas Masjid</text>
+  <text x="40" y="148" fill="#94a3b8" font-size="9">• Imam Rawatib</text>
+  <text x="40" y="164" fill="#94a3b8" font-size="9">• Rutinitas Bulanan</text>
+  <text x="40" y="180" fill="#94a3b8" font-size="9">• Daftar Khotbah</text>
+  <text x="40" y="196" fill="#94a3b8" font-size="9">• Pengurus</text>
+  <text x="40" y="212" fill="#94a3b8" font-size="9">• Image Banner</text>
+  <text x="40" y="240" fill="#cbd5e1" font-size="9">Display Settings (5)</text>
+  <text x="40" y="258" fill="#94a3b8" font-size="9">• Masjid Profile</text>
+  <text x="40" y="274" fill="#94a3b8" font-size="9">• Display Theme</text>
+  <text x="40" y="290" fill="#94a3b8" font-size="9">• Background Music</text>
+  <text x="40" y="306" fill="#94a3b8" font-size="9">• Waktu Shalat</text>
+  <text x="40" y="322" fill="#94a3b8" font-size="9">• Khotbah Jum'at</text>
+  <text x="40" y="352" fill="#cbd5e1" font-size="9">System (6)</text>
+  <rect x="30" y="362" width="95" height="22" rx="6" fill="#10b981"/>
+  <text x="38" y="376" fill="#fff" font-size="9" font-weight="700">Open Live Display</text>
+  <rect x="30" y="390" width="95" height="20" rx="5" fill="rgba(255,255,255,0.1)"/>
+  <text x="38" y="403" fill="#fde68a" font-size="9" font-weight="700">Buku Panduan</text>
+
+  <!-- Admin Main Area -->
+  <text x="150" y="48" fill="#0f172a" font-size="14" font-weight="800">Overview &amp; Quick Access</text>
+  <rect x="150" y="64" width="234" height="58" rx="10" fill="url(#bg)"/>
+  <text x="164" y="88" fill="#fde68a" font-size="11" font-weight="700">Statistik Kas, Imam, Banner</text>
+  <text x="164" y="106" fill="#e2e8f0" font-size="9">Ringkasan cepat status masjid saat ini</text>
+  <rect x="150" y="136" width="112" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="160" y="158" fill="#0f172a" font-size="10" font-weight="700">Kas Masjid</text>
+  <text x="160" y="172" fill="#64748b" font-size="8">Saldo &amp; laporan</text>
+  <rect x="272" y="136" width="112" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="282" y="158" fill="#0f172a" font-size="10" font-weight="700">Imam Rawatib</text>
+  <text x="282" y="172" fill="#64748b" font-size="8">Petugas harian</text>
+  <rect x="150" y="194" width="112" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="160" y="216" fill="#0f172a" font-size="10" font-weight="700">Image Banner</text>
+  <text x="160" y="230" fill="#64748b" font-size="8">Slide 1–9 gambar</text>
+  <rect x="272" y="194" width="112" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="282" y="216" fill="#0f172a" font-size="10" font-weight="700">Waktu Shalat</text>
+  <text x="282" y="230" fill="#64748b" font-size="8">Hisab otomatis</text>
+  <rect x="150" y="260" width="234" height="200" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="164" y="284" fill="#0f172a" font-size="11" font-weight="700">Alur Penggunaan:</text>
+  <text x="164" y="308" fill="#334155" font-size="10">1. Pilih menu di Sidebar atau Quick Access</text>
+  <text x="164" y="330" fill="#334155" font-size="10">2. Isi / ubah data lalu klik tombol Save</text>
+  <text x="164" y="352" fill="#334155" font-size="10">3. Klik "Open Live Display" untuk layar TV</text>
+  <text x="164" y="374" fill="#334155" font-size="10">4. Layar TV polling otomatis tiap 3-5 detik</text>
+  <text x="164" y="396" fill="#059669" font-size="10" font-weight="700">   (Tanpa perlu refresh TV manual!)</text>
+
+  <!-- Arrow -->
+  <path d="M406 250 L438 250" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="436,242 450,250 436,258" fill="#059669"/>
+
+  <!-- Right: Live TV Display -->
+  <rect x="456" y="20" width="484" height="460" rx="14" fill="url(#bg)" stroke="#eab308" stroke-width="3"/>
+  <!-- Header -->
+  <rect x="476" y="36" width="38" height="38" rx="8" fill="rgba(255,255,255,0.14)" stroke="#eab308"/>
+  <text x="524" y="52" fill="#fff" font-size="14" font-weight="800">Masjid Agung Al-Ikhlas</text>
+  <text x="524" y="68" fill="#a7f3d0" font-size="10">Jl. Masjid Raya No. 1</text>
+  <rect x="748" y="40" width="174" height="28" rx="14" fill="rgba(0,0,0,0.3)" stroke="#eab308"/>
+  <text x="762" y="58" fill="#fde68a" font-size="9" font-weight="700">Jumat, 04 Des • 23 Jumadil Akhir</text>
+
+  <!-- Prayer Strip -->
+  <rect x="476" y="88" width="66" height="44" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(234,179,8,0.4)"/>
+  <text x="494" y="104" fill="#cbd5e1" font-size="8" font-weight="700">SUBUH</text>
+  <text x="488" y="122" fill="#fff" font-size="12" font-weight="800">04:06</text>
+  <rect x="550" y="88" width="66" height="44" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(234,179,8,0.4)"/>
+  <text x="564" y="104" fill="#cbd5e1" font-size="8" font-weight="700">DZUHUR</text>
+  <text x="562" y="122" fill="#fff" font-size="12" font-weight="800">11:45</text>
+  <rect x="624" y="88" width="66" height="44" rx="8" fill="#0d5c4b" stroke="#eab308" stroke-width="2"/>
+  <text x="640" y="104" fill="#fde68a" font-size="8" font-weight="700">ASHAR</text>
+  <text x="636" y="122" fill="#fff" font-size="12" font-weight="800">15:11</text>
+  <rect x="698" y="88" width="66" height="44" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(234,179,8,0.4)"/>
+  <text x="710" y="104" fill="#cbd5e1" font-size="8" font-weight="700">MAGHRIB</text>
+  <text x="710" y="122" fill="#fff" font-size="12" font-weight="800">17:59</text>
+  <rect x="772" y="88" width="54" height="44" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(234,179,8,0.4)"/>
+  <text x="786" y="104" fill="#cbd5e1" font-size="8" font-weight="700">ISYA</text>
+  <text x="780" y="122" fill="#fff" font-size="12" font-weight="800">19:14</text>
+  <rect x="832" y="93" width="90" height="34" rx="17" fill="rgba(0,0,0,0.35)" stroke="#eab308"/>
+  <circle cx="845" cy="110" r="4" fill="#10b981"/>
+  <text x="854" y="114" fill="#fff" font-size="8" font-weight="700">Ashar • 02:10</text>
+
+  <!-- Video 16:9 + Kas -->
+  <rect x="476" y="148" width="256" height="144" rx="10" fill="#000" stroke="#eab308" stroke-width="2"/>
+  <circle cx="604" cy="214" r="24" fill="rgba(234,179,8,0.22)" stroke="#eab308"/>
+  <polygon points="598,203 616,214 598,225" fill="#fde68a"/>
+  <text x="530" y="276" fill="#fff" font-size="10" font-weight="700">Makkah Live Otomatis (16:9)</text>
+
+  <rect x="744" y="148" width="178" height="270" rx="10" fill="#ffffff"/>
+  <rect x="752" y="156" width="162" height="24" rx="6" fill="#064e3b"/>
+  <text x="782" y="172" fill="#fff" font-size="9" font-weight="700">LAPORAN KAS MASJID</text>
+  <rect x="752" y="188" width="162" height="22" rx="4" fill="#f1f5f9"/>
+  <text x="760" y="202" fill="#334155" font-size="8">Saldo Awal</text>
+  <text x="855" y="202" fill="#0f172a" font-size="8" font-weight="700">Rp 12.500.000</text>
+  <rect x="752" y="216" width="162" height="22" rx="4" fill="#f1f5f9"/>
+  <text x="760" y="230" fill="#334155" font-size="8">Pemasukan</text>
+  <text x="855" y="230" fill="#059669" font-size="8" font-weight="700">+ Rp 3.200.000</text>
+  <rect x="752" y="244" width="162" height="22" rx="4" fill="#f1f5f9"/>
+  <text x="760" y="258" fill="#334155" font-size="8">Pengeluaran</text>
+  <text x="855" y="258" fill="#dc2626" font-size="8" font-weight="700">- Rp 1.100.000</text>
+  <rect x="752" y="370" width="162" height="36" rx="6" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="760" y="385" fill="#065f46" font-size="8" font-weight="700">SALDO AKHIR</text>
+  <text x="760" y="399" fill="#064e3b" font-size="11" font-weight="800">Rp 14.600.000</text>
+
+  <!-- Slide rotation note under video -->
+  <rect x="476" y="304" width="256" height="114" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(253,230,138,0.35)"/>
+  <text x="490" y="328" fill="#fde68a" font-size="10" font-weight="700">Rotasi Halaman TV Otomatis:</text>
+  <text x="490" y="348" fill="#e2e8f0" font-size="9">1. Home (Video Live + Kas)</text>
+  <text x="490" y="365" fill="#e2e8f0" font-size="9">2. Banner Pengumuman (1–9 slide)</text>
+  <text x="490" y="382" fill="#e2e8f0" font-size="9">3. Rutinitas Bulanan &amp; Daftar Khotbah</text>
+  <text x="490" y="399" fill="#e2e8f0" font-size="9">4. Pengurus &amp; Imam Rawatib → Loop</text>
+
+  <!-- Footer Marquee + Clock -->
+  <rect x="456" y="434" width="484" height="46" rx="0" fill="url(#gold)"/>
+  <text x="476" y="462" fill="#062c24" font-size="11" font-weight="800">Selamat datang di Masjid • Luruskan &amp; rapatkan shaf...</text>
+  <rect x="844" y="434" width="96" height="46" fill="#041e18"/>
+  <text x="858" y="462" fill="#fef3c7" font-size="13" font-weight="800">12:45:10</text>
+</svg>

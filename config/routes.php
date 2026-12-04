@@ -147,6 +147,7 @@ return static function (App $app): void {
 
         $group->post('/control/factory-reset', [ControlController::class, 'factoryReset']);
         $group->get('/control/information', [ControlController::class, 'showInformation']);
+        $group->get('/guide', [ControlController::class, 'showGuide']);
         $group->post('/control/password', [ControlController::class, 'updatePassword']);
         $group->post('/control/unbind-key', [ControlController::class, 'unbindActivationKey']);
 
