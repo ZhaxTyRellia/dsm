@@ -7,7 +7,7 @@
     <title><?= $e(!empty($identity['tittle']) ? $identity['tittle'] : 'Masjid Display') ?></title>
     <meta name="description" content="Masjid Display">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" type="text/css" href="assets/css/show.css?v=7">
+    <link rel="stylesheet" type="text/css" href="assets/css/show.css?v=9">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 </head>
 
@@ -99,31 +99,43 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
     <!-- MODAL KHOTBAH JUM'AT -->
     <div id="jumatModal" class="prayer-modal-overlay" role="dialog" aria-modal="true">
         <div class="full-screen-container">
+            <div class="jumat-aurora" aria-hidden="true"></div>
+            <div class="jumat-rays" aria-hidden="true"></div>
+            <canvas id="jumat-particles" class="modal-particles-canvas" aria-hidden="true"></canvas>
+
             <img src="assets/img/frame.svg" class="corner top-left" alt="">
             <img src="assets/img/frame.svg" class="corner top-right" alt="">
             <img src="assets/img/frame.svg" class="corner bottom-left" alt="">
             <img src="assets/img/frame.svg" class="corner bottom-right" alt="">
 
-            <div class="bismillah" dir="rtl" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
-
-            <div class="title jumat-title"><?= $e(!empty($view['title']) ? $view['title'] : "Khotbah Jum'at") ?></div>
-
-            <div class="avatar-frame">
-                <img class="jumat-avatar" src="<?= $e($uploadUrl('khotbah', $view['avatar'] ?? null)) ?>" alt="Khotib">
+            <div class="jumat-top-banner">
+                <div class="bismillah" dir="rtl" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+                <div class="title jumat-title"><?= $e(!empty($view['title']) ? $view['title'] : "Khotbah Jum'at") ?></div>
             </div>
 
-            <div class="khotib-wrapper">
-                <div class="khotib-label">Khotib &amp; Imam Jum'at</div>
-                <div class="khotib-name jumat-name"><?= $e(!empty($view['name']) ? $view['name'] : '-') ?></div>
-            </div>
-
-            <div class="lokasi-box">
-                <div class="lokasi-title jumat-lokasi-title">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
-                    <span class="jumat-lokasi-title-text"><?= $e($profil['tittle'] ?? '') ?></span>
+            <div class="jumat-hero">
+                <div class="avatar-stage">
+                    <div class="avatar-halo" aria-hidden="true"></div>
+                    <div class="avatar-frame">
+                        <img class="jumat-avatar" src="<?= $e($uploadUrl('khotbah', $view['avatar'] ?? null)) ?>" alt="Khotib">
+                    </div>
                 </div>
-                <div class="lokasi-detail jumat-lokasi-detail">
-                    <?= $e($profil['name'] ?? '') ?>
+
+                <div class="jumat-info-col">
+                    <div class="khotib-wrapper">
+                        <div class="khotib-label">Khotib &amp; Imam Jum'at</div>
+                        <div class="khotib-name jumat-name"><?= $e(!empty($view['name']) ? $view['name'] : '-') ?></div>
+                    </div>
+
+                    <div class="lokasi-box">
+                        <div class="lokasi-title jumat-lokasi-title">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+                            <span class="jumat-lokasi-title-text"><?= $e($profil['tittle'] ?? '') ?></span>
+                        </div>
+                        <div class="lokasi-detail jumat-lokasi-detail">
+                            <?= $e($profil['name'] ?? '') ?>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -670,8 +682,8 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
             const labelEl = document.getElementById("prayerTimeLabel");
             const remainEl = document.getElementById("prayerRemainingTimer");
 
-            if (modalReguler) modalReguler.style.display = 'none';
-            if (modalJumat) modalJumat.style.display = 'none';
+            if (modalReguler) { modalReguler.style.display = 'none'; modalReguler.classList.remove('active'); }
+            if (modalJumat) { modalJumat.style.display = 'none'; modalJumat.classList.remove('active'); }
 
             muteLive();
             if (typeof window.syncBgAudioPlayback === 'function') {
@@ -682,12 +694,12 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                 if (typeof refreshJumatData === 'function') {
                     refreshJumatData();
                 }
-                if (modalJumat) modalJumat.style.display = 'flex';
+                if (modalJumat) { modalJumat.style.display = 'flex'; modalJumat.classList.add('active'); }
             } else {
                 if (labelEl) {
                     labelEl.textContent = String(label || 'DZUHUR').toUpperCase();
                 }
-                if (modalReguler) modalReguler.style.display = 'flex';
+                if (modalReguler) { modalReguler.style.display = 'flex'; modalReguler.classList.add('active'); }
             }
 
             const tickTest = function() {
@@ -699,8 +711,8 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                     }
                     testModalEndAt = 0;
                     if (prayerEndTime === 0) {
-                        if (modalReguler) modalReguler.style.display = 'none';
-                        if (modalJumat) modalJumat.style.display = 'none';
+                        if (modalReguler) { modalReguler.style.display = 'none'; modalReguler.classList.remove('active'); }
+                        if (modalJumat) { modalJumat.style.display = 'none'; modalJumat.classList.remove('active'); }
                         unmuteLive();
                         if (typeof window.syncBgAudioPlayback === 'function') {
                             window.syncBgAudioPlayback();
@@ -738,8 +750,8 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
             }
 
             if (currentTime >= prayerEndTime && prayerEndTime !== 0) {
-                if (modalReguler) modalReguler.style.display = 'none';
-                if (modalJumat) modalJumat.style.display = 'none';
+                if (modalReguler) { modalReguler.style.display = 'none'; modalReguler.classList.remove('active'); }
+                if (modalJumat) { modalJumat.style.display = 'none'; modalJumat.classList.remove('active'); }
 
                 unmuteLive();
                 prayerEndTime = 0;
@@ -772,10 +784,10 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                     }
 
                     if (key === 'jumat') {
-                        if (modalJumat) modalJumat.style.display = 'flex';
+                        if (modalJumat) { modalJumat.style.display = 'flex'; modalJumat.classList.add('active'); }
                     } else {
                         if (label) label.textContent = key.toUpperCase();
-                        if (modalReguler) modalReguler.style.display = 'flex';
+                        if (modalReguler) { modalReguler.style.display = 'flex'; modalReguler.classList.add('active'); }
                     }
                     break;
                 }
@@ -1250,6 +1262,10 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
+            const jumatCanvas = document.getElementById('jumat-particles');
+            const jumatModal = document.getElementById('jumatModal');
+            const jumatCtx = jumatCanvas ? jumatCanvas.getContext('2d') : null;
+
             let w = 0;
             let h = 0;
             let dpr = 1;
@@ -1272,6 +1288,11 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                 canvas.width = Math.floor(w * dpr);
                 canvas.height = Math.floor(h * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (jumatCanvas && jumatCtx) {
+                    jumatCanvas.width = canvas.width;
+                    jumatCanvas.height = canvas.height;
+                    jumatCtx.setTransform(1, 0, 0, 1, 0, 0);
+                }
             }
 
             function spawn(randomY) {
@@ -1373,6 +1394,16 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                     } else {
                         drawCrescent(p.x, p.y, p.r, p.rot, p.color, a * 0.8);
                     }
+                }
+
+                if (jumatCanvas && jumatCtx && jumatModal && window.getComputedStyle(jumatModal).display !== 'none') {
+                    if (jumatCanvas.width !== canvas.width || jumatCanvas.height !== canvas.height) {
+                        jumatCanvas.width = canvas.width;
+                        jumatCanvas.height = canvas.height;
+                        jumatCtx.setTransform(1, 0, 0, 1, 0, 0);
+                    }
+                    jumatCtx.clearRect(0, 0, jumatCanvas.width, jumatCanvas.height);
+                    jumatCtx.drawImage(canvas, 0, 0, jumatCanvas.width, jumatCanvas.height);
                 }
 
                 requestAnimationFrame(frame);

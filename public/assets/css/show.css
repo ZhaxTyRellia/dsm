@@ -1112,7 +1112,7 @@ body[data-tone="light"] .tittle-sign {
   z-index: 9999;
   justify-content: center;
   align-items: center;
-  padding: 32px;
+  padding: 18px;
   color: #ffffff;
   text-align: center;
 }
@@ -1203,10 +1203,10 @@ body[data-tone="light"] .tittle-sign {
   height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-evenly;
   align-items: center;
-  gap: 20px;
-  padding: 48px 40px;
+  gap: 24px;
+  padding: 64px 64px;
   background-image: url("../img/background/emerald-gold.svg");
   background-repeat: no-repeat;
   background-position: center;
@@ -1214,13 +1214,98 @@ body[data-tone="light"] .tittle-sign {
   border-radius: 26px;
   border: 3px solid var(--accent);
   overflow: hidden;
+  box-shadow: inset 0 0 140px rgba(16, 185, 129, 0.2), 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+
+.jumat-aurora {
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 22%, rgba(253, 230, 138, 0.18), transparent 48%),
+    radial-gradient(circle at 20% 80%, rgba(167, 243, 208, 0.14), transparent 52%),
+    radial-gradient(circle at 82% 78%, rgba(186, 230, 253, 0.14), transparent 50%);
+  animation: jumatAuroraDrift 14s ease-in-out infinite alternate;
+}
+
+.jumat-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160vmax;
+  height: 160vmax;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.24;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(253, 230, 138, 0.16) 0deg 8deg,
+    transparent 8deg 24deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 62%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 62%);
+  animation: jumatRaysSpin 60s linear infinite;
+}
+
+.modal-particles-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.jumat-top-banner,
+.jumat-hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 1680px;
+}
+
+.jumat-hero {
+  gap: 44px;
+}
+
+.avatar-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-halo {
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  border: 3px dashed rgba(253, 230, 138, 0.65);
+  box-shadow: 0 0 56px rgba(253, 230, 138, 0.34), inset 0 0 40px rgba(167, 243, 208, 0.26);
+  animation: jumatHaloSpin 22s linear infinite, jumatHaloPulse 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.jumat-info-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
 }
 
 .corner {
   position: absolute;
-  width: 130px;
+  width: 210px;
   height: auto;
   pointer-events: none;
+  z-index: 2;
+  animation: jumatCornerGlow 5s ease-in-out infinite;
 }
 
 .top-left {
@@ -1249,35 +1334,52 @@ body[data-tone="light"] .tittle-sign {
 
 .bismillah {
   font-family: "Traditional Arabic", "Amiri", "Times New Roman", serif;
-  font-size: 46px;
+  font-size: 76px;
   font-weight: 700;
   color: #fde68a;
   background-image: url("../img/header.svg");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  padding: 20px 68px;
+  padding: 30px 128px;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
 }
 
 .title {
-  font-size: 40px;
+  position: relative;
+  overflow: hidden;
+  font-size: 66px;
   font-weight: 800;
   color: #ffffff;
-  padding: 12px 44px;
-  border: 2.5px solid var(--accent);
-  border-radius: 16px;
-  background: rgba(6, 44, 36, 0.9);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  padding: 18px 76px;
+  border: 3px solid var(--accent);
+  border-radius: 20px;
+  background: rgba(6, 44, 36, 0.88);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), 0 0 32px rgba(253, 230, 138, 0.2);
+  letter-spacing: 0.02em;
+}
+
+.title::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: jumatShimmer 6s ease-in-out infinite;
 }
 
 .avatar-frame {
-  width: 340px;
-  height: 340px;
+  position: relative;
+  width: 520px;
+  height: 520px;
   border-radius: 50%;
-  border: 5px solid var(--accent);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  border: 7px solid var(--accent);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), 0 0 44px rgba(253, 230, 138, 0.28);
   overflow: hidden;
   flex-shrink: 0;
   background: #062c24;
+  animation: jumatFloat 6s ease-in-out infinite;
 }
 
 .avatar-frame img {
@@ -1290,48 +1392,108 @@ body[data-tone="light"] .tittle-sign {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
 }
 
 .khotib-label {
-  font-size: 20px;
+  font-size: 32px;
   font-weight: 700;
   color: #e5c663;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 
 .khotib-name {
-  font-size: 36px;
+  font-size: 60px;
   font-weight: 800;
   color: #ffffff;
   background-image: url("../img/clockbg.svg");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  padding: 22px 96px;
+  padding: 34px 104px;
+  min-width: 760px;
+  text-align: center;
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.38));
 }
 
 .lokasi-box {
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
 .lokasi-title {
-  font-size: 26px;
+  font-size: 40px;
   font-weight: 800;
   color: #fde68a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .lokasi-detail {
-  font-size: 20px;
+  font-size: 29px;
   font-weight: 600;
   color: #e2e8f0;
+}
+
+#jumatModal.active .jumat-top-banner {
+  animation: jumatEnterUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#jumatModal.active .avatar-stage {
+  animation: jumatEnterScale 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+#jumatModal.active .jumat-info-col {
+  animation: jumatEnterUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+@keyframes jumatAuroraDrift {
+  0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.85; }
+  100% { transform: scale(1.08) translate3d(1.5%, -1.5%, 0); opacity: 1; }
+}
+
+@keyframes jumatRaysSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes jumatHaloSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes jumatHaloPulse {
+  0%, 100% { opacity: 0.65; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes jumatFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes jumatShimmer {
+  0%, 55% { left: -120%; }
+  100% { left: 160%; }
+}
+
+@keyframes jumatCornerGlow {
+  0%, 100% { opacity: 0.78; filter: drop-shadow(0 0 6px rgba(253, 230, 138, 0.25)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 14px rgba(253, 230, 138, 0.55)); }
+}
+
+@keyframes jumatEnterUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes jumatEnterScale {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* =========================================================
@@ -1555,38 +1717,68 @@ body.display-mode-landscape .prayer-name-badge {
 }
 
 body.display-mode-landscape .full-screen-container {
-  gap: 12px;
-  padding: 28px 36px;
+  justify-content: space-evenly;
+  gap: 20px;
+  padding: 44px 96px;
+}
+
+body.display-mode-landscape .jumat-top-banner {
+  gap: 16px;
+}
+
+body.display-mode-landscape .jumat-hero {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 88px;
+}
+
+body.display-mode-landscape .jumat-info-col {
+  align-items: flex-start;
+  text-align: left;
+  gap: 28px;
+}
+
+body.display-mode-landscape .khotib-wrapper,
+body.display-mode-landscape .lokasi-box {
+  align-items: flex-start;
+  text-align: left;
 }
 
 body.display-mode-landscape .corner {
-  width: 96px;
+  width: 184px;
 }
 
 body.display-mode-landscape .bismillah {
-  font-size: 34px;
-  padding: 12px 48px;
+  font-size: 70px;
+  padding: 24px 128px;
 }
 
 body.display-mode-landscape .title {
-  font-size: 30px;
-  padding: 8px 32px;
+  font-size: 58px;
+  padding: 16px 76px;
 }
 
 body.display-mode-landscape .avatar-frame {
-  width: 210px;
-  height: 210px;
+  width: 440px;
+  height: 440px;
+}
+
+body.display-mode-landscape .khotib-label {
+  font-size: 30px;
 }
 
 body.display-mode-landscape .khotib-name {
-  font-size: 26px;
-  padding: 14px 72px;
+  font-size: 58px;
+  padding: 32px 104px;
+  min-width: 780px;
 }
 
 body.display-mode-landscape .lokasi-title {
-  font-size: 21px;
+  font-size: 38px;
+  justify-content: flex-start;
 }
 
 body.display-mode-landscape .lokasi-detail {
-  font-size: 17px;
+  font-size: 28px;
 }
