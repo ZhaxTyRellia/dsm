@@ -250,11 +250,24 @@ body {
 /* =========================================================
  * SCENE CONTAINER & TRANSITIONS
  * ========================================================= */
+/* =========================================================
+ * HEAVENLY MASJID PARTICLES
+ * ========================================================= */
+#heavenly-particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
 #scene-container {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   position: relative;
+  z-index: 1;
 }
 
 .scene {
@@ -299,9 +312,9 @@ body {
 }
 
 .masjid-logo-box {
-  width: 96px;
-  height: 96px;
-  border-radius: 22px;
+  width: 108px;
+  height: 108px;
+  border-radius: 24px;
   padding: 8px;
   background: rgba(255, 255, 255, 0.14);
   border: 2px solid var(--accent);
@@ -326,7 +339,7 @@ body {
 }
 
 .tittle-sign {
-  font-size: 38px;
+  font-size: 44px;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: 0.4px;
@@ -340,7 +353,7 @@ body[data-tone="light"] .tittle-sign {
 
 .name-sign {
   margin-top: 6px;
-  font-size: 23px;
+  font-size: 26px;
   font-weight: 600;
   line-height: 1.25;
   color: var(--header-sub);
@@ -352,13 +365,13 @@ body[data-tone="light"] .tittle-sign {
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 11px 28px;
+  padding: 12px 30px;
   border-radius: 999px;
   background: var(--date-bg);
   color: var(--date-text);
   border: 1.5px solid var(--accent);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 600;
 }
 
@@ -392,7 +405,7 @@ body[data-tone="light"] .tittle-sign {
   background: var(--chip-bg);
   border: 1.5px solid var(--chip-border);
   border-radius: 16px;
-  padding: 12px 10px;
+  padding: 15px 12px;
   text-align: center;
   backdrop-filter: blur(8px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
@@ -400,11 +413,11 @@ body[data-tone="light"] .tittle-sign {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .prayer-chip-label {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -412,7 +425,7 @@ body[data-tone="light"] .tittle-sign {
 }
 
 .prayer-chip-time {
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 800;
   color: var(--chip-text);
   font-variant-numeric: tabular-nums;
@@ -443,12 +456,12 @@ body[data-tone="light"] .tittle-sign {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 20px;
+  padding: 9px 24px;
   border-radius: 999px;
   background: var(--date-bg);
   border: 1px solid var(--accent);
   color: #ffffff;
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1345,23 +1358,23 @@ body.display-mode-landscape .masjid-header {
 }
 
 body.display-mode-landscape .masjid-logo-box {
-  width: 78px;
-  height: 78px;
-  border-radius: 18px;
+  width: 92px;
+  height: 92px;
+  border-radius: 20px;
 }
 
 body.display-mode-landscape .tittle-sign {
-  font-size: 30px;
+  font-size: 36px;
 }
 
 body.display-mode-landscape .name-sign {
-  font-size: 19px;
-  margin-top: 3px;
+  font-size: 22px;
+  margin-top: 4px;
 }
 
 body.display-mode-landscape .date-pill {
-  font-size: 18px;
-  padding: 10px 22px;
+  font-size: 21px;
+  padding: 12px 26px;
   flex-shrink: 0;
 }
 
@@ -1377,22 +1390,22 @@ body.display-mode-landscape .prayer-strip {
 }
 
 body.display-mode-landscape .prayer-chip {
-  padding: 8px 10px;
-  border-radius: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
 }
 
 body.display-mode-landscape .prayer-chip-label {
-  font-size: 13px;
+  font-size: 16px;
 }
 
 body.display-mode-landscape .prayer-chip-time {
-  font-size: 23px;
+  font-size: 30px;
 }
 
 body.display-mode-landscape .prayer-countdown-pill {
   align-self: stretch;
-  font-size: 16px;
-  padding: 8px 18px;
+  font-size: 19px;
+  padding: 12px 22px;
   white-space: nowrap;
 }
 

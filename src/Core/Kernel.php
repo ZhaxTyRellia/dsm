@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-use App\Database\Migrator;
 use App\Middleware\SessionMiddleware;
 use App\Service\FileUploadService;
 use App\Support\DisplaySlideConfig;
@@ -74,7 +73,7 @@ PEM;
     private ?PDO $pdo;
     private bool $schemaReady = false;
     private string $publicKeyPem;
-    private string $migrationsDir;
+    private string $schemaPath;
 
     /** @var (callable(): ?string)|null */
     private $uuidResolver;
@@ -90,9 +89,9 @@ PEM;
         ?PDO $pdo = null,
         ?string $publicKeyPem = null,
         ?callable $uuidResolver = null,
-        ?string $migrationsDir = null
+        ?string $schemaPath = null
     ) {
-        $this->migrationsDir = $migrationsDir ?? dirname(__DIR__, 2) . '/database/migrations';
+        $this->schemaPath = $schemaPath ?? dirname(__DIR__, 2) . '/database/schema.sql';
         $this->pdo = $pdo;
         $this->publicKeyPem = $publicKeyPem ?? self::MASTER_PUBLIC_KEY;
         $this->uuidResolver = $uuidResolver;
@@ -122,9 +121,12 @@ PEM;
         }
 
         if (!$this->schemaReady) {
-            $context = (new Migrator($this->migrationsDir))->migrate($this->pdo);
+            $schemaSql = @file_get_contents($this->schemaPath);
+            if ($schemaSql !== false && trim($schemaSql) !== '') {
+                $this->pdo->exec($schemaSql);
+            }
             $this->schemaReady = true;
-            $this->seedFactoryData(false, (string) ($context['legacy_activate_key'] ?? ''));
+            $this->seedFactoryData();
         }
 
         return $this->pdo;
@@ -245,7 +247,8 @@ PEM;
             $stmt = $pdo->prepare('UPDATE identity SET activate_key = ? WHERE id = 1');
             $stmt->execute([$cleanKey]);
         } else {
-            $this->seedFactoryData(false, $cleanKey);
+            $stmt = $pdo->prepare('INSERT INTO identity (id, activate_key) VALUES (1, ?)');
+            $stmt->execute([$cleanKey]);
         }
 
         return ['success' => true, 'error' => null];
@@ -301,7 +304,11 @@ PEM;
             $fileUploadService->clearAllUploads();
         }
 
-        $this->seedFactoryData(true, $preservedKey);
+        $this->seedFactoryData(true);
+        if ($preservedKey !== '') {
+            $stmt = $pdo->prepare('INSERT INTO identity (id, activate_key) VALUES (1, ?)');
+            $stmt->execute([$preservedKey]);
+        }
     }
 
     public function seedFactoryData(bool $force = false, string $activateKey = ''): void
@@ -311,31 +318,6 @@ PEM;
         if ((int) $pdo->query('SELECT COUNT(*) FROM user')->fetchColumn() === 0) {
             $stmt = $pdo->prepare('INSERT INTO user (username, password) VALUES (?, ?)');
             $stmt->execute(['admin', password_hash('admin123', PASSWORD_DEFAULT)]);
-        }
-
-        if ((int) $pdo->query('SELECT COUNT(*) FROM identity')->fetchColumn() === 0) {
-            $stmt = $pdo->prepare(
-                'INSERT INTO identity (id, logo, tittle, name, background, display_mode, audio, audio_enabled, marquee, slide_settings, activate_key) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            );
-            $stmt->execute([
-                'default.png',
-                'Masjid Agung Al-Ikhlas',
-                'Jl. Masjid Raya No. 1',
-                DisplayThemeCatalog::DEFAULT_FILE,
-                'auto',
-                'uploads/audio/audio.mp3',
-                0,
-                'Selamat datang di Masjid Agung Al-Ikhlas â€” Luruskan dan rapatkan shaf sebelum menunaikan shalat berjamaah.',
-                DisplaySlideConfig::defaultJson(),
-                $activateKey,
-            ]);
-        }
-
-        if ((int) $pdo->query('SELECT COUNT(*) FROM shalattime')->fetchColumn() === 0) {
-            $pdo->exec(
-                "INSERT INTO shalattime (id, subuh, dzuhur, ashar, maghrib, isya, jumat, subuh_duration, dzuhur_duration, ashar_duration, maghrib_duration, isya_duration, jumat_duration)
-                 VALUES (1, '04:06:00', '11:43:00', '15:06:00', '17:56:00', '19:10:00', '11:43:00', 25, 30, 30, 35, 30, 95)"
-            );
         }
     }
 

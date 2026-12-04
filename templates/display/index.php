@@ -7,7 +7,7 @@
     <title><?= $e(!empty($identity['tittle']) ? $identity['tittle'] : 'Masjid Display') ?></title>
     <meta name="description" content="Masjid Display">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" type="text/css" href="assets/css/show.css?v=6">
+    <link rel="stylesheet" type="text/css" href="assets/css/show.css?v=7">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 </head>
 
@@ -128,6 +128,9 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
             </div>
         </div>
     </div>
+
+    <!-- HEAVENLY PARTICLE CANVAS -->
+    <canvas id="heavenly-particles" aria-hidden="true"></canvas>
 
     <!-- MAIN SCENE VIEWPORT -->
     <main id="scene-container">
@@ -1198,6 +1201,148 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
         })();
     </script>
     <?php endif; ?>
+    <script>
+        (function() {
+            const canvas = document.getElementById('heavenly-particles');
+            if (!canvas) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let w = 0;
+            let h = 0;
+            let dpr = 1;
+            const particles = [];
+            const COUNT = 44;
+
+            // Palet warna sejuk & cerah seperti cahaya surga: emas lembut, mint/emerald cerah, putih mutiara, biru langit lembut
+            const PALETTE = [
+                '255, 250, 224', // ivory light
+                '253, 230, 138', // soft gold
+                '167, 243, 208', // cool emerald mist
+                '186, 230, 253', // serene sky
+                '255, 255, 255'  // pure pearl
+            ];
+
+            function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function spawn(randomY) {
+                const kindRoll = Math.random();
+                const kind = kindRoll < 0.72 ? 'orb' : (kindRoll < 0.90 ? 'star8' : 'crescent');
+                return {
+                    x: Math.random() * w,
+                    y: randomY ? Math.random() * h : h + 20 + Math.random() * 60,
+                    r: kind === 'orb' ? (2.2 + Math.random() * 4.5) : (5 + Math.random() * 6.5),
+                    vy: -(0.22 + Math.random() * 0.45),
+                    vx: (Math.random() - 0.5) * 0.18,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swayAmp: 0.15 + Math.random() * 0.35,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.008,
+                    alpha: 0.28 + Math.random() * 0.45,
+                    pulsePhase: Math.random() * Math.PI * 2,
+                    color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+                    kind: kind
+                };
+            }
+
+            function drawStar8(x, y, r, rot, color, alpha) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rot);
+                ctx.fillStyle = 'rgba(' + color + ', ' + alpha.toFixed(3) + ')';
+                ctx.shadowColor = 'rgba(' + color + ', ' + Math.min(1, alpha * 1.4).toFixed(3) + ')';
+                ctx.shadowBlur = 14;
+                for (let s = 0; s < 2; s++) {
+                    ctx.save();
+                    if (s === 1) ctx.rotate(Math.PI / 4);
+                    ctx.fillRect(-r * 0.65, -r * 0.65, r * 1.3, r * 1.3);
+                    ctx.restore();
+                }
+                ctx.restore();
+            }
+
+            function drawCrescent(x, y, r, rot, color, alpha) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rot);
+                ctx.fillStyle = 'rgba(' + color + ', ' + alpha.toFixed(3) + ')';
+                ctx.shadowColor = 'rgba(' + color + ', ' + Math.min(1, alpha * 1.4).toFixed(3) + ')';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0.35, Math.PI * 2 - 0.35, false);
+                ctx.arc(r * 0.38, -r * 0.08, r * 0.78, Math.PI * 2 - 0.5, 0.5, true);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function init() {
+                resize();
+                particles.length = 0;
+                for (let i = 0; i < COUNT; i++) {
+                    particles.push(spawn(true));
+                }
+            }
+
+            let t = 0;
+            function frame() {
+                t += 0.016;
+                ctx.clearRect(0, 0, w, h);
+
+                // Cahaya sejuk & cerah lembut dari atas (nuansa nur)
+                const breath = 0.07 + Math.sin(t * 0.45) * 0.025;
+                const glow = ctx.createRadialGradient(w * 0.5, -h * 0.08, 10, w * 0.5, h * 0.15, Math.max(w, h) * 0.75);
+                glow.addColorStop(0, 'rgba(255, 252, 232, ' + (breath * 1.4).toFixed(3) + ')');
+                glow.addColorStop(0.45, 'rgba(167, 243, 208, ' + breath.toFixed(3) + ')');
+                glow.addColorStop(1, 'rgba(167, 243, 208, 0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, w, h);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.y += p.vy;
+                    p.x += p.vx + Math.sin(t * 0.9 + p.swayPhase) * p.swayAmp;
+                    p.rot += p.vRot;
+
+                    if (p.y < -30 || p.x < -40 || p.x > w + 40) {
+                        particles[i] = spawn(false);
+                        continue;
+                    }
+
+                    const a = p.alpha * (0.7 + 0.3 * Math.sin(t * 1.6 + p.pulsePhase));
+                    if (p.kind === 'orb') {
+                        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
+                        g.addColorStop(0, 'rgba(' + p.color + ', ' + Math.min(1, a * 1.15).toFixed(3) + ')');
+                        g.addColorStop(0.4, 'rgba(' + p.color + ', ' + (a * 0.45).toFixed(3) + ')');
+                        g.addColorStop(1, 'rgba(' + p.color + ', 0)');
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (p.kind === 'star8') {
+                        drawStar8(p.x, p.y, p.r, p.rot, p.color, a * 0.85);
+                    } else {
+                        drawCrescent(p.x, p.y, p.r, p.rot, p.color, a * 0.8);
+                    }
+                }
+
+                requestAnimationFrame(frame);
+            }
+
+            window.addEventListener('resize', resize);
+            init();
+            requestAnimationFrame(frame);
+        })();
+    </script>
 </body>
 
 </html>
