@@ -153,7 +153,7 @@ PAGE_HTML = (
     "<title>Makkah Live</title>"
     "<style>"
     "html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}"
-    "video{width:100vw;height:100vh;object-fit:contain;display:block;background:#000}"
+    "video{width:100vw;height:100vh;object-fit:cover;display:block;background:#000}"
     "#unmuteBtn{position:fixed;right:14px;bottom:14px;z-index:10;display:none;align-items:center;gap:6px;"
     "padding:8px 14px;border:1px solid rgba(253,230,138,.65);border-radius:999px;"
     "background:rgba(6,44,36,.88);color:#fef3c7;font:600 13px/1 system-ui,sans-serif;cursor:pointer}"

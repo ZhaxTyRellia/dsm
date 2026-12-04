@@ -7,7 +7,7 @@
     <title><?= $e(!empty($identity['tittle']) ? $identity['tittle'] : 'Masjid Display') ?></title>
     <meta name="description" content="Masjid Display">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" type="text/css" href="assets/css/show.css?v=9">
+    <link rel="stylesheet" type="text/css" href="assets/css/show.css?v=10">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 </head>
 
@@ -1271,7 +1271,7 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
             let h = 0;
             let dpr = 1;
             const particles = [];
-            const COUNT = 44;
+            const COUNT = 56;
 
             // Palet warna sejuk & cerah seperti cahaya surga: emas lembut, mint/emerald cerah, putih mutiara, biru langit lembut
             const PALETTE = [
@@ -1309,7 +1309,7 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                     swayAmp: 0.15 + Math.random() * 0.35,
                     rot: Math.random() * Math.PI * 2,
                     vRot: (Math.random() - 0.5) * 0.008,
-                    alpha: 0.28 + Math.random() * 0.45,
+                    alpha: 0.42 + Math.random() * 0.45,
                     pulsePhase: Math.random() * Math.PI * 2,
                     color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
                     kind: kind
