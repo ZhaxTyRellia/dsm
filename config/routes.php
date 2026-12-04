@@ -12,7 +12,6 @@ use App\Controller\KhotbahListController;
 use App\Controller\MoneyController;
 use App\Controller\RawatibController;
 use App\Controller\StaffController;
-use App\Controller\YoutubeController;
 use App\Middleware\AuthMiddleware;
 use Slim\App;
 use Slim\Routing\RouteCollectorProxy;
@@ -76,9 +75,6 @@ return static function (App $app): void {
 
     // Protected Admin & Control Routes (protected by Kernel license gate + AuthMiddleware)
     $app->group('', function (RouteCollectorProxy $group): void {
-        // YouTube
-        $group->post('/youtube', [YoutubeController::class, 'update']);
-        $group->post('/app/action/youtube.php', [YoutubeController::class, 'update']);
 
         // Money Report
         $group->post('/money', [MoneyController::class, 'update']);

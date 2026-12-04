@@ -552,15 +552,15 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
             return raw;
         }
 
-        function muteYouTubeVideo() {
-            const iframe = document.getElementById("youtube-player");
+        function muteLive() {
+            const iframe = document.getElementById("live-player");
             if (iframe && iframe.contentWindow) {
                 iframe.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
             }
         }
 
-        function unmuteYouTubeVideo() {
-            const iframe = document.getElementById("youtube-player");
+        function unmuteLive() {
+            const iframe = document.getElementById("live-player");
             if (iframe && iframe.contentWindow) {
                 iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
             }
@@ -670,7 +670,7 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
             if (modalReguler) modalReguler.style.display = 'none';
             if (modalJumat) modalJumat.style.display = 'none';
 
-            muteYouTubeVideo();
+            muteLive();
             if (typeof window.syncBgAudioPlayback === 'function') {
                 window.syncBgAudioPlayback();
             }
@@ -698,7 +698,7 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                     if (prayerEndTime === 0) {
                         if (modalReguler) modalReguler.style.display = 'none';
                         if (modalJumat) modalJumat.style.display = 'none';
-                        unmuteYouTubeVideo();
+                        unmuteLive();
                         if (typeof window.syncBgAudioPlayback === 'function') {
                             window.syncBgAudioPlayback();
                         }
@@ -738,7 +738,7 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                 if (modalReguler) modalReguler.style.display = 'none';
                 if (modalJumat) modalJumat.style.display = 'none';
 
-                unmuteYouTubeVideo();
+                unmuteLive();
                 prayerEndTime = 0;
                 if (typeof window.syncBgAudioPlayback === 'function') {
                     window.syncBgAudioPlayback();
@@ -760,7 +760,7 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
 
                 if (currentTime >= startTime && currentTime < endTime) {
                     prayerEndTime = endTime;
-                    muteYouTubeVideo();
+                    muteLive();
                     if (typeof window.syncBgAudioPlayback === 'function') {
                         window.syncBgAudioPlayback();
                     }

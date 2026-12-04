@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Service\DateTimeService;
-use App\Service\YoutubeEmbedService;
 use App\Support\DisplaySlideConfig;
 use App\Support\DisplayThemeCatalog;
 use Psr\Http\Message\ResponseInterface;
@@ -17,10 +16,6 @@ final class DashboardController extends AbstractController
     {
         $this->assertActivated($request);
         $pdo = $this->pdo();
-
-        $youtubeRow = $pdo->query('SELECT url FROM youtube LIMIT 1')->fetch();
-        $currentUrl = (string) ($youtubeRow['url'] ?? '');
-        $youtubeParsed = (new YoutubeEmbedService())->parse($currentUrl);
 
         $latestCashReport = $pdo->query('SELECT * FROM data_money ORDER BY updated_at DESC LIMIT 1')->fetch() ?: [];
         $latestClosingTotal = (float) ($latestCashReport['closing_umat'] ?? 0)
@@ -87,9 +82,6 @@ final class DashboardController extends AbstractController
             $response,
             'dashboard/index.php',
             [
-                'currentUrl' => $currentUrl,
-                'currentVideoId' => $youtubeParsed['video_id'],
-                'currentEmbedSrc' => $youtubeParsed['embed_src'],
                 'latestCashReport' => $latestCashReport,
                 'latestClosingTotal' => $latestClosingTotal,
                 'rawatibList' => $rawatibList,

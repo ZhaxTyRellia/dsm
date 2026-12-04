@@ -7,7 +7,6 @@ namespace App\Controller;
 use App\Core\Kernel;
 use App\Service\DateTimeService;
 use App\Service\FileUploadService;
-use App\Service\YoutubeEmbedService;
 use App\Support\DisplaySlideConfig;
 use App\Support\DisplayThemeCatalog;
 use Psr\Http\Message\ResponseInterface;
@@ -16,6 +15,9 @@ use Slim\Views\PhpRenderer;
 
 final class DisplayController extends AbstractController
 {
+    /** Port of the local live-stream proxy (tools/makkah-live). */
+    private const LIVE_PORT = 8787;
+
     private const ALLOWED_MODES = ['auto', 'portrait', 'landscape'];
 
     private const MONTHS = [
@@ -38,7 +40,6 @@ final class DisplayController extends AbstractController
         PhpRenderer $view,
         string $basePath,
         private readonly FileUploadService $fileUploadService,
-        private readonly YoutubeEmbedService $youtubeEmbedService,
         private readonly DateTimeService $dateTimeService
     ) {
         parent::__construct($kernel, $view, $basePath);
@@ -97,9 +98,6 @@ final class DisplayController extends AbstractController
             'avatar' => 'default.png',
             'name' => '',
         ];
-
-        $youtubeRow = $pdo->query('SELECT url FROM youtube LIMIT 1')->fetch();
-        $videoData = $this->youtubeEmbedService->parse((string) ($youtubeRow['url'] ?? ''));
 
         $monthlyRows = $pdo->query('SELECT * FROM monthly_planner ORDER BY id_desc ASC')->fetchAll();
         $monthlyCounts = [];
@@ -161,7 +159,7 @@ final class DisplayController extends AbstractController
             'audioEnabled' => (int) ($identity['audio_enabled'] ?? 0) === 1,
             'shalatTimes' => $shalatTimes,
             'view' => $khotbahView,
-            'embedSrc' => $videoData['embed_src'],
+            'liveSrc' => 'http://' . $request->getUri()->getHost() . ':' . self::LIVE_PORT . '/',
             'currentDateHtml' => $this->dateTimeService->formatCurrentDateHtml(),
             'monthlyRows' => $monthlyRows,
             'monthlyCounts' => $monthlyCounts,

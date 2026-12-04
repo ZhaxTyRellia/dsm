@@ -60,13 +60,6 @@
         </div>
         <div class="card-body">
             <div class="quick-nav-grid">
-                <button type="button" class="quick-nav-tile" data-goto-section="video">
-                    <div class="quick-nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
-                    <div>
-                        <div class="quick-nav-title">Video Ads</div>
-                        <div class="quick-nav-desc">YouTube live stream &amp; video</div>
-                    </div>
-                </button>
                 <button type="button" class="quick-nav-tile" data-goto-section="keuangan">
                     <div class="quick-nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
                     <div>
@@ -147,72 +140,6 @@
             </div>
         </div>
     </section>
-</div>
-
-<div class="dashboard-section" data-section="video" data-section-title="Video Ads">
-<!-- VIDEO ADS -->
-<section class="section-card" id="sec-video">
-    <div class="card-header">
-        <div class="card-header-left">
-            <div class="card-badge-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-            </div>
-            <div>
-                <h2 class="card-title">Video Ads</h2>
-                <p class="card-subtitle">Set the YouTube video or live stream shown on the main display</p>
-            </div>
-        </div>
-    </div>
-    <div class="card-body">
-        <form action="youtube" method="POST" class="inline-form-row">
-            <div class="form-group">
-                <label for="youtube_url" class="form-label">YouTube Link</label>
-                <input type="text" id="youtube_url" name="youtube_url" class="form-control"
-                    value="<?= $e($currentUrl) ?>" placeholder="https://www.youtube.com/watch?v=..." autocomplete="url">
-            </div>
-            <button type="submit" class="btn btn-primary">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                <span>Save Video</span>
-            </button>
-        </form>
-
-        <div class="video-preview-row table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th style="width:60px;">No</th>
-                        <th style="width:240px;">Preview</th>
-                        <th>Current Link</th>
-                        <th style="width:120px;">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (!empty($currentUrl) && !empty($currentEmbedSrc)): ?>
-                        <tr>
-                            <td>1</td>
-                            <td>
-                                <iframe class="video-thumb" src="<?= $e($currentEmbedSrc) ?>" frameborder="0" allowfullscreen></iframe>
-                            </td>
-                            <td><?= $e($currentUrl) ?></td>
-                            <td><span class="badge">Active</span></td>
-                        </tr>
-                    <?php elseif (!empty($currentUrl)): ?>
-                        <tr>
-                            <td>1</td>
-                            <td><span class="empty-cell" style="padding:0;">Preview unavailable</span></td>
-                            <td><?= $e($currentUrl) ?></td>
-                            <td><span class="badge badge-gold">Saved</span></td>
-                        </tr>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="4" class="empty-cell">No YouTube video has been added yet.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
 </div>
 
 <div class="dashboard-section" data-section="keuangan" data-section-title="Laporan Kas Masjid">

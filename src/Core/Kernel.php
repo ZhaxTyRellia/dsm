@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Database\Migrator;
 use App\Middleware\SessionMiddleware;
 use App\Service\FileUploadService;
 use App\Support\DisplaySlideConfig;
@@ -60,7 +61,6 @@ PEM;
     private const RESETTABLE_TABLES = [
         'user',
         'identity',
-        'youtube',
         'data_money',
         'data_rawatib',
         'monthly_planner',
@@ -74,7 +74,7 @@ PEM;
     private ?PDO $pdo;
     private bool $schemaReady = false;
     private string $publicKeyPem;
-    private ?string $pendingMigratedKey = null;
+    private string $migrationsDir;
 
     /** @var (callable(): ?string)|null */
     private $uuidResolver;
@@ -89,8 +89,10 @@ PEM;
         private readonly bool $debug = false,
         ?PDO $pdo = null,
         ?string $publicKeyPem = null,
-        ?callable $uuidResolver = null
+        ?callable $uuidResolver = null,
+        ?string $migrationsDir = null
     ) {
+        $this->migrationsDir = $migrationsDir ?? dirname(__DIR__, 2) . '/database/migrations';
         $this->pdo = $pdo;
         $this->publicKeyPem = $publicKeyPem ?? self::MASTER_PUBLIC_KEY;
         $this->uuidResolver = $uuidResolver;
@@ -120,10 +122,9 @@ PEM;
         }
 
         if (!$this->schemaReady) {
-            $this->ensureSchema($this->pdo);
+            $context = (new Migrator($this->migrationsDir))->migrate($this->pdo);
             $this->schemaReady = true;
-            $this->seedFactoryData(false, $this->pendingMigratedKey ?? '');
-            $this->pendingMigratedKey = null;
+            $this->seedFactoryData(false, (string) ($context['legacy_activate_key'] ?? ''));
         }
 
         return $this->pdo;
@@ -324,7 +325,7 @@ PEM;
                 'auto',
                 'uploads/audio/audio.mp3',
                 0,
-                'Selamat datang di Masjid Agung Al-Ikhlas — Luruskan dan rapatkan shaf sebelum menunaikan shalat berjamaah.',
+                'Selamat datang di Masjid Agung Al-Ikhlas â€” Luruskan dan rapatkan shaf sebelum menunaikan shalat berjamaah.',
                 DisplaySlideConfig::defaultJson(),
                 $activateKey,
             ]);
@@ -845,228 +846,5 @@ HTML;
 </body>
 </html>
 HTML;
-    }
-
-    private function ensureSchema(PDO $pdo): void
-    {
-        $tables = [
-            'CREATE TABLE IF NOT EXISTS user (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL UNIQUE,
-                password TEXT NOT NULL
-            )',
-            "CREATE TABLE IF NOT EXISTS identity (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                logo TEXT NOT NULL DEFAULT 'default.png',
-                tittle TEXT NOT NULL DEFAULT '',
-                name TEXT NOT NULL DEFAULT '',
-                background TEXT NOT NULL DEFAULT 'emerald-gold.svg',
-                display_mode TEXT NOT NULL DEFAULT 'auto',
-                audio TEXT NOT NULL DEFAULT 'uploads/audio/audio.mp3',
-                audio_enabled INTEGER NOT NULL DEFAULT 0,
-                marquee TEXT NOT NULL DEFAULT '',
-                slide_settings TEXT NOT NULL DEFAULT '',
-                display_reload_token INTEGER NOT NULL DEFAULT 0,
-                display_test_trigger TEXT NOT NULL DEFAULT '',
-                activate_key TEXT NOT NULL DEFAULT ''
-            )",
-            "CREATE TABLE IF NOT EXISTS youtube (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                url TEXT NOT NULL DEFAULT ''
-            )",
-            'CREATE TABLE IF NOT EXISTS data_money (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                opening_date TEXT,
-                period_start TEXT,
-                report_date TEXT,
-                opening_umat REAL,
-                opening_masjid REAL,
-                opening_total REAL,
-                income_umat REAL,
-                income_masjid REAL,
-                income_total REAL,
-                position_date TEXT,
-                position_umat REAL,
-                position_masjid REAL,
-                position_total REAL,
-                expense_date TEXT,
-                expense_umat REAL,
-                expense_masjid REAL,
-                expense_total REAL,
-                closing_date TEXT,
-                closing_umat REAL,
-                closing_masjid REAL,
-                closing_total REAL,
-                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-            )',
-            'CREATE TABLE IF NOT EXISTS data_rawatib (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                data_shalat TEXT NOT NULL,
-                hari TEXT NOT NULL,
-                name TEXT NOT NULL,
-                profile TEXT
-            )',
-            'CREATE TABLE IF NOT EXISTS monthly_planner (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                id_desc INTEGER NOT NULL DEFAULT 0,
-                `desc` TEXT NOT NULL DEFAULT \'\',
-                `time` TEXT NOT NULL DEFAULT \'\',
-                speaker TEXT NOT NULL DEFAULT \'\'
-            )',
-            'CREATE TABLE IF NOT EXISTS data_list (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                moon TEXT NOT NULL DEFAULT \'\',
-                `date` TEXT NOT NULL DEFAULT \'\',
-                identity TEXT NOT NULL DEFAULT \'\'
-            )',
-            'CREATE TABLE IF NOT EXISTS staff (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                tier TEXT NOT NULL DEFAULT \'\',
-                id_no INTEGER NOT NULL DEFAULT 99,
-                identity TEXT NOT NULL DEFAULT \'\'
-            )',
-            "CREATE TABLE IF NOT EXISTS banner (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                active_slides INTEGER NOT NULL DEFAULT 1,
-                pict1 TEXT DEFAULT 'default.png',
-                pict2 TEXT DEFAULT 'default.png',
-                pict3 TEXT DEFAULT 'default.png',
-                pict4 TEXT DEFAULT 'default.png',
-                pict5 TEXT DEFAULT 'default.png',
-                pict6 TEXT DEFAULT 'default.png',
-                pict7 TEXT DEFAULT 'default.png',
-                pict8 TEXT DEFAULT 'default.png',
-                pict9 TEXT DEFAULT 'default.png'
-            )",
-            "CREATE TABLE IF NOT EXISTS shalattime (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                subuh TEXT NOT NULL DEFAULT '04:06:00',
-                dzuhur TEXT NOT NULL DEFAULT '11:43:00',
-                ashar TEXT NOT NULL DEFAULT '15:06:00',
-                maghrib TEXT NOT NULL DEFAULT '17:56:00',
-                isya TEXT NOT NULL DEFAULT '19:10:00',
-                jumat TEXT NOT NULL DEFAULT '11:43:00',
-                subuh_duration INTEGER NOT NULL DEFAULT 25,
-                dzuhur_duration INTEGER NOT NULL DEFAULT 30,
-                ashar_duration INTEGER NOT NULL DEFAULT 30,
-                maghrib_duration INTEGER NOT NULL DEFAULT 35,
-                isya_duration INTEGER NOT NULL DEFAULT 30,
-                jumat_duration INTEGER NOT NULL DEFAULT 95
-            )",
-            "CREATE TABLE IF NOT EXISTS khotbah_view (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL DEFAULT '',
-                avatar TEXT NOT NULL DEFAULT 'default.png',
-                name TEXT NOT NULL DEFAULT ''
-            )",
-        ];
-
-        foreach ($tables as $sql) {
-            $pdo->exec($sql);
-        }
-
-        $identityCols = $pdo->query('PRAGMA table_info(identity)')->fetchAll();
-        $hasActivateKeyCol = false;
-        $hasDisplayModeCol = false;
-        $hasAudioEnabledCol = false;
-        $hasSlideSettingsCol = false;
-        $hasReloadTokenCol = false;
-        $hasTestTriggerCol = false;
-        foreach ($identityCols as $col) {
-            $colName = (string) ($col['name'] ?? '');
-            if ($colName === 'activate_key') {
-                $hasActivateKeyCol = true;
-            } elseif ($colName === 'display_mode') {
-                $hasDisplayModeCol = true;
-            } elseif ($colName === 'audio_enabled') {
-                $hasAudioEnabledCol = true;
-            } elseif ($colName === 'slide_settings') {
-                $hasSlideSettingsCol = true;
-            } elseif ($colName === 'display_reload_token') {
-                $hasReloadTokenCol = true;
-            } elseif ($colName === 'display_test_trigger') {
-                $hasTestTriggerCol = true;
-            }
-        }
-        if (!$hasActivateKeyCol) {
-            $pdo->exec("ALTER TABLE identity ADD COLUMN activate_key TEXT NOT NULL DEFAULT ''");
-        }
-        if (!$hasDisplayModeCol) {
-            $pdo->exec("ALTER TABLE identity ADD COLUMN display_mode TEXT NOT NULL DEFAULT 'auto'");
-        }
-        if (!$hasAudioEnabledCol) {
-            $pdo->exec("ALTER TABLE identity ADD COLUMN audio_enabled INTEGER NOT NULL DEFAULT 0");
-        }
-        if (!$hasSlideSettingsCol) {
-            $pdo->exec("ALTER TABLE identity ADD COLUMN slide_settings TEXT NOT NULL DEFAULT ''");
-        }
-        if (!$hasReloadTokenCol) {
-            $pdo->exec("ALTER TABLE identity ADD COLUMN display_reload_token INTEGER NOT NULL DEFAULT 0");
-        }
-        if (!$hasTestTriggerCol) {
-            $pdo->exec("ALTER TABLE identity ADD COLUMN display_test_trigger TEXT NOT NULL DEFAULT ''");
-        }
-
-        $shalatCols = $pdo->query('PRAGMA table_info(shalattime)')->fetchAll();
-        $existingShalatCols = [];
-        foreach ($shalatCols as $col) {
-            $existingShalatCols[(string) ($col['name'] ?? '')] = true;
-        }
-        $shalatDurationDefaults = [
-            'subuh_duration' => 25,
-            'dzuhur_duration' => 30,
-            'ashar_duration' => 30,
-            'maghrib_duration' => 35,
-            'isya_duration' => 30,
-            'jumat_duration' => 95,
-        ];
-        foreach ($shalatDurationDefaults as $durCol => $durDefault) {
-            if (!isset($existingShalatCols[$durCol])) {
-                $pdo->exec("ALTER TABLE shalattime ADD COLUMN {$durCol} INTEGER NOT NULL DEFAULT {$durDefault}");
-            }
-        }
-
-        $identityRow = $pdo->query('SELECT background, slide_settings FROM identity WHERE id = 1 LIMIT 1')->fetch();
-        if ($identityRow !== false) {
-            $currentBg = (string) ($identityRow['background'] ?? '');
-            if (!DisplayThemeCatalog::isValidFile($currentBg)) {
-                $normalizedBg = DisplayThemeCatalog::normalize($currentBg);
-                $bgStmt = $pdo->prepare('UPDATE identity SET background = ? WHERE id = 1');
-                $bgStmt->execute([$normalizedBg]);
-            }
-            if (trim((string) ($identityRow['slide_settings'] ?? '')) === '') {
-                $slStmt = $pdo->prepare('UPDATE identity SET slide_settings = ? WHERE id = 1');
-                $slStmt->execute([DisplaySlideConfig::defaultJson()]);
-            }
-        }
-
-        $pdo->exec(
-            "UPDATE shalattime
-             SET subuh = '04:06:00', dzuhur = '11:43:00', ashar = '15:06:00', maghrib = '17:56:00', isya = '19:10:00', jumat = '11:43:00'
-             WHERE id = 1
-               AND subuh = '04:30:00' AND dzuhur = '12:00:00' AND ashar = '15:15:00'
-               AND maghrib = '18:00:00' AND isya = '19:15:00' AND jumat = '12:00:00'"
-        );
-
-        $hasLegacyMeta = (int) $pdo->query(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'system_meta'"
-        )->fetchColumn() > 0;
-        if ($hasLegacyMeta) {
-            $legacyKey = $pdo->query(
-                "SELECT meta_value FROM system_meta WHERE meta_key = 'activate_key' LIMIT 1"
-            )->fetchColumn();
-            if (is_string($legacyKey) && trim($legacyKey) !== '') {
-                $cleanLegacyKey = trim($legacyKey);
-                if ((int) $pdo->query('SELECT COUNT(*) FROM identity WHERE id = 1')->fetchColumn() > 0) {
-                    $migrateStmt = $pdo->prepare(
-                        "UPDATE identity SET activate_key = ? WHERE id = 1 AND (activate_key IS NULL OR activate_key = '')"
-                    );
-                    $migrateStmt->execute([$cleanLegacyKey]);
-                } else {
-                    $this->pendingMigratedKey = $cleanLegacyKey;
-                }
-            }
-            $pdo->exec('DROP TABLE IF EXISTS system_meta');
-        }
     }
 }

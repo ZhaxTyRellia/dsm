@@ -12,12 +12,10 @@ use App\Controller\KhotbahListController;
 use App\Controller\MoneyController;
 use App\Controller\RawatibController;
 use App\Controller\StaffController;
-use App\Controller\YoutubeController;
 use App\Core\Kernel;
 use App\Middleware\AuthMiddleware;
 use App\Service\DateTimeService;
 use App\Service\FileUploadService;
-use App\Service\YoutubeEmbedService;
 use App\Support\BasePathDetector;
 use DI\ContainerBuilder;
 use Psr\Container\ContainerInterface;
@@ -84,8 +82,6 @@ return static function (array $settings, array $overrides = []): ContainerInterf
             ]);
         },
 
-        YoutubeEmbedService::class => static fn (): YoutubeEmbedService => new YoutubeEmbedService(),
-
         DateTimeService::class => static fn (): DateTimeService => new DateTimeService(),
 
         AuthMiddleware::class => static fn (ContainerInterface $c): AuthMiddleware => new AuthMiddleware(
@@ -99,12 +95,6 @@ return static function (array $settings, array $overrides = []): ContainerInterf
         ),
 
         DashboardController::class => static fn (ContainerInterface $c): DashboardController => new DashboardController(
-            $c->get(Kernel::class),
-            $c->get(PhpRenderer::class),
-            (string) $c->get('basePath')
-        ),
-
-        YoutubeController::class => static fn (ContainerInterface $c): YoutubeController => new YoutubeController(
             $c->get(Kernel::class),
             $c->get(PhpRenderer::class),
             (string) $c->get('basePath')
@@ -166,7 +156,6 @@ return static function (array $settings, array $overrides = []): ContainerInterf
             $c->get(PhpRenderer::class),
             (string) $c->get('basePath'),
             $c->get(FileUploadService::class),
-            $c->get(YoutubeEmbedService::class),
             $c->get(DateTimeService::class)
         ),
     ];
