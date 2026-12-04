@@ -154,30 +154,53 @@ PAGE_HTML = (
     "<style>"
     "html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}"
     "video{width:100vw;height:100vh;object-fit:contain;display:block;background:#000}"
+    "#unmuteBtn{position:fixed;right:14px;bottom:14px;z-index:10;display:none;align-items:center;gap:6px;"
+    "padding:8px 14px;border:1px solid rgba(253,230,138,.65);border-radius:999px;"
+    "background:rgba(6,44,36,.88);color:#fef3c7;font:600 13px/1 system-ui,sans-serif;cursor:pointer}"
     "</style></head><body>"
-    '<video id="v" autoplay playsinline controls></video>'
+    '<video id="v" autoplay playsinline></video>'
+    '<button id="unmuteBtn" type="button">🔊 Aktifkan Suara</button>'
     '<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>'
     "<script>"
-    'var v=document.getElementById("v"),hls,rawUrl=location.origin+"/?raw=1";'
+    'var v=document.getElementById("v"),btn=document.getElementById("unmuteBtn"),hls,rawUrl=location.origin+"/?raw=1",'
+    'isPreview=location.search.indexOf("preview=1")!==-1,audioLocked=!isPreview;'
+    "function tryPlay(){"
+    "  if(isPreview){v.muted=true;v.play().catch(function(){});return;}"
+    "  v.muted=false;v.volume=1;"
+    "  var p=v.play();"
+    "  if(p&&p.catch){p.catch(function(){"
+    "    v.muted=true;v.play().catch(function(){});"
+    '    if(btn)btn.style.display="inline-flex";'
+    "  });}"
+    "}"
+    "function unlockAudio(){"
+    "  if(isPreview)return;"
+    "  audioLocked=true;v.muted=false;v.volume=1;"
+    '  v.play().then(function(){if(btn)btn.style.display="none";}).catch(function(){});'
+    "}"
+    'v.addEventListener("volumechange",function(){'
+    "  if(audioLocked&&(v.muted||v.volume<1)){v.muted=false;v.volume=1;}"
+    "});"
     "function play(){"
     "  if(hls){hls.destroy();hls=null}"
     "  if(window.Hls&&Hls.isSupported()){"
     "    hls=new Hls();"
     "    hls.loadSource(rawUrl);"
     "    hls.attachMedia(v);"
-    "    hls.on(Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});"
+    "    hls.on(Hls.Events.MANIFEST_PARSED,tryPlay);"
     "    hls.on(Hls.Events.ERROR,function(_,d){if(d.fatal)setTimeout(play,3000)});"
     "  }else{"
     "    v.src=rawUrl;"
-    "    v.onloadedmetadata=function(){v.play().catch(function(){})};"
+    "    v.onloadedmetadata=tryPlay;"
     "    v.onerror=function(){setTimeout(play,3000)};"
     "  }"
     "}"
     "play();"
+    'if(btn)btn.addEventListener("click",unlockAudio);'
+    '["click","touchstart","keydown"].forEach(function(ev){document.addEventListener(ev,unlockAudio,{passive:true});});'
     'window.addEventListener("message",function(e){'
     "  try{var d=typeof e.data===\"string\"?JSON.parse(e.data):e.data;"
-    '  if(d.func==="mute"){v.muted=true}'
-    '  else if(d.func==="unMute"){v.muted=false;v.play().catch(function(){v.muted=true;v.play()})}'
+    '  if(d&&d.func==="unMute"){unlockAudio();}'
     "  }catch(x){}"
     "});"
     "</script></body></html>"

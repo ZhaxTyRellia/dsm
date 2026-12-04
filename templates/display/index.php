@@ -568,10 +568,7 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
         }
 
         function muteLive() {
-            const iframe = document.getElementById("live-player");
-            if (iframe && iframe.contentWindow) {
-                iframe.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
-            }
+            // Video live dibuat unmuted paten; jangan bisukan player.
         }
 
         function unmuteLive() {
@@ -580,6 +577,10 @@ $initialBodyMode = ($displayMode ?? 'auto') === 'landscape' ? 'landscape' : 'por
                 iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
             }
         }
+
+        ['click', 'touchstart', 'keydown'].forEach(function(ev) {
+            document.addEventListener(ev, unmuteLive, { once: true, passive: true });
+        });
 
         function parseSeconds(raw) {
             if (!raw || typeof raw !== 'string') return null;

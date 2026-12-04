@@ -1,6 +1,5 @@
 <?php
-$liveMute = !empty($isPreview) ? '1' : '0';
-$liveQuery = '?autoplay=1&mute=' . $liveMute;
+$liveQuery = !empty($isPreview) ? '?autoplay=1&preview=1' : '?autoplay=1&unmuted=1';
 ?>
 <div class="video-responsive">
     <iframe id="live-player"
