@@ -425,7 +425,7 @@
                         <span class="guide-item-loc">Folder tools\sync-makkah.bat</span>
                     </div>
                     <ol class="guide-steps">
-                        <li>Pastikan Python terpasang di PC server masjid.</li>
+                        <li>Tidak perlu install Python manual — <code>tools\python\python.exe</code> (Python portable) dan <code>yt-dlp.exe</code> otomatis disiapkan.</li>
                         <li>Jalankan file <code>tools\sync-makkah.bat</code> (klik dua kali) dan biarkan jendelanya tetap terbuka.</li>
                         <li>Server proxy di port <code>8787</code> otomatis mengambil siaran langsung terbaru dari <code>@SaudiQuranTv/live</code> meski YouTube melakukan re-stream, dengan rasio terkunci <code>16:9</code> dan suara <strong>unmuted paten</strong>.</li>
                         <li>Agar otomatis menyala saat Windows hidup: tekan <code>Win + R</code>, ketik <code>shell:startup</code>, lalu taruh shortcut <code>sync-makkah.bat</code> di folder tersebut.</li>

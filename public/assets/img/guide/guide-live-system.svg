@@ -6,7 +6,7 @@
   <text x="48" y="54" fill="#fff" font-size="13" font-weight="800">Live Makkah Otomatis (tools\sync-makkah.bat)</text>
   <rect x="38" y="82" width="414" height="90" rx="10" fill="#0f172a"/>
   <text x="52" y="106" fill="#a7f3d0" font-size="11" font-family="monospace">tools\sync-makkah.bat</text>
-  <text x="52" y="128" fill="#e2e8f0" font-size="10" font-family="monospace">1. Otomatis unduh yt-dlp.exe jika belum ada</text>
+  <text x="52" y="128" fill="#e2e8f0" font-size="10" font-family="monospace">1. Otomatis pakai Python portable + yt-dlp.exe</text>
   <text x="52" y="148" fill="#fde68a" font-size="10" font-family="monospace">2. Jalankan proxy http://127.0.0.1:8787 (unmuted)</text>
   <text x="38" y="198" fill="#0f172a" font-size="11" font-weight="700">Kenapa Otomatis?</text>
   <text x="38" y="220" fill="#334155" font-size="10">• Mengambil stream terbaru channel @SaudiQuranTv/live</text>
